@@ -1,0 +1,14 @@
+{
+  "abstract": "Abstract",
+  "contents": "Contents",
+  "original_text": "Original text ({lang})",
+  "stats": "{sections} sections · {videos} animated explanations",
+  "view_on_arxiv": "View on arXiv",
+  "footer": "Generated with arXivisual for Claude Code. Animations made with Manim; narration by Microsoft Edge neural voices. AI-generated explanations can contain mistakes; check the original paper.",
+  "view_pdf": "Open the PDF",
+  "lang_names": {
+    "en": "English",
+    "ar": "Arabic",
+    "tr": "Turkish"
+  }
+}

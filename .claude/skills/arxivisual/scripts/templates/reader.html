@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="$lang" dir="$dir">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>$title · arXivisual</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Naskh+Arabic:wght@400;600;700&family=Noto+Kufi+Arabic:wght@600;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$$$',right:'$$$$',display:true},{left:'$$',right:'$$',display:false}],throwOnError:false})"></script>
+<style>
+  :root {
+    --bg: #0d1117; --panel: #161b22; --line: #30363d; --text: #e6edf3; --muted: #8b949e;
+    --accent: #58a6ff; --accent2: #f0883e;
+    --font: "Inter", system-ui, sans-serif; --head: "Inter", system-ui, sans-serif;
+  }
+  html[lang="ar"] { --font: "Noto Naskh Arabic", "Segoe UI", Tahoma, serif; --head: "Noto Kufi Arabic", "Segoe UI", sans-serif; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.75 var(--font); }
+  html[lang="ar"] body { font-size: 19px; line-height: 1.95; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .layout { display: grid; grid-template-columns: 260px minmax(0, 760px); gap: 48px; justify-content: center; padding: 32px 24px 96px; }
+  nav.toc { position: sticky; top: 24px; align-self: start; max-height: calc(100vh - 48px); overflow: auto; font-size: 14px; }
+  nav.toc h4 { margin: 0 0 8px; color: var(--muted); font: 600 12px/1 var(--head); letter-spacing: .08em; text-transform: uppercase; }
+  html[lang="ar"] nav.toc h4 { letter-spacing: 0; font-size: 14px; }
+  nav.toc ol { padding-inline-start: 20px; margin: 0; }
+  nav.toc li { margin: 6px 0; color: var(--muted); }
+  nav.toc .dot { color: var(--accent2); font-size: 10px; }
+  header.paper { border-bottom: 1px solid var(--line); padding-bottom: 24px; margin-bottom: 32px; }
+  .switch { font-size: 14px; color: var(--muted); margin-bottom: 18px; }
+  h1 { font: 700 34px/1.3 var(--head); margin: 0 0 8px; }
+  .orig-title { color: var(--muted); font-size: 15px; margin: 0 0 8px; }
+  .meta { color: var(--muted); font-size: 14px; }
+  .abstract { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px 20px; margin-top: 20px; }
+  .abstract h4 { margin: 0 0 4px; font: 600 14px var(--head); color: var(--accent); }
+  section { margin: 56px 0; scroll-margin-top: 24px; }
+  h2 { font: 700 24px/1.4 var(--head); display: flex; gap: 12px; align-items: baseline; }
+  h2 .num { color: var(--accent2); font-size: 16px; }
+  h3 { font: 600 18px var(--head); margin-top: 28px; }
+  figure.viz { margin: 24px 0; background: #000; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+  figure.viz video { display: block; width: 100%; aspect-ratio: 16/9; background: #000; }
+  figure.viz figcaption { padding: 10px 16px; font-size: 14px; color: var(--muted); background: var(--panel); }
+  .eq, .katex-display { direction: ltr; overflow-x: auto; overflow-y: hidden; }
+  .katex { direction: ltr; unicode-bidi: isolate; }
+  details { margin-top: 20px; border: 1px solid var(--line); border-radius: 10px; padding: 10px 16px; background: var(--panel); font-family: "Inter", system-ui, sans-serif; font-size: 15px; }
+  details summary { cursor: pointer; color: var(--muted); }
+  html[lang="ar"] details summary { direction: rtl; font-family: var(--font); }
+  .original { color: #c9d1d9; }
+  footer { color: var(--muted); font-size: 13px; border-top: 1px solid var(--line); padding-top: 16px; margin-top: 64px; }
+  main { min-width: 0; }
+  p, h1, h2, h3, li { overflow-wrap: anywhere; }
+  @media (max-width: 960px) { .layout { grid-template-columns: minmax(0, 1fr); gap: 24px; padding: 20px 16px 64px; } nav.toc { position: static; max-height: none; } h1 { font-size: 26px; } }
+</style>
+</head>
+<body>
+<div class="layout">
+  <nav class="toc">
+    <h4>$contents_label</h4>
+    <ol>
+$toc
+    </ol>
+  </nav>
+  <main>
+    <header class="paper">
+      <div class="switch">$switch</div>
+      <h1>$title</h1>
+      <p class="orig-title" dir="$src_dir" lang="$src_lang">$original_title</p>
+      <div class="meta" dir="$src_dir">$source_meta</div>
+      <div class="meta">$stats · $source_link</div>
+      <div class="abstract"><h4>$abstract_label</h4>$abstract</div>
+    </header>
+$sections
+    <footer>$footer</footer>
+  </main>
+</div>
+</body>
+</html>

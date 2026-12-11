@@ -1,0 +1,112 @@
+"""Render one generated scene to MP4.
+
+Usage:
+    python render.py <scene_file.py> --lang ar [--narration ar] [--quality m] [--voice ar-EG-SalmaNeural]
+                      [--tts edge|gemini]
+
+--tts gemini uses Google AI Studio (Gemini TTS); it needs GEMINI_API_KEY in the environment
+and falls back to edge-tts without it. --voice then takes a Gemini voice name (Kore, Charon, ...).
+
+The scene file must live in <out>/<id>/<lang>/scenes/. The video is copied to
+<out>/<id>/<lang>/videos/<scene_file_stem>.mp4 and the voiceover cache is
+<out>/<id>/<lang>/voice_cache/ (shared across retries, so re-renders are cheap).
+
+Prints JSON: {"ok": true, "video": "..."} or {"ok": false, "error": "<last lines of the traceback>"}.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+
+
+def tool_dirs() -> list[str]:
+    """venv Scripts/bin (ffmpeg copied there) and TinyTeX, in case they are not on PATH yet."""
+    dirs = [str(Path(sys.executable).parent)]
+    appdata = os.environ.get("APPDATA")
+    if appdata:
+        dirs.append(str(Path(appdata) / "TinyTeX" / "bin" / "windows"))
+    dirs.append(str(Path.home() / ".TinyTeX" / "bin" / "x86_64-linux"))
+    dirs.append(str(Path.home() / "Library" / "TinyTeX" / "bin" / "universal-darwin"))
+    return [d for d in dirs if Path(d).is_dir()]
+
+
+def scene_env(lang: str, narration: str | None, voice: str | None, cache_dir: Path, tts: str = "edge") -> dict:
+    env = dict(os.environ)
+    env["PYTHONPATH"] = os.pathsep.join([str(HERE), env.get("PYTHONPATH", "")])
+    env["PATH"] = os.pathsep.join(tool_dirs() + [env.get("PATH", "")])
+    env["AXV_LANG"] = lang
+    env["AXV_NARRATION"] = narration or lang
+    env["AXV_CACHE_DIR"] = str(cache_dir)
+    env["PYTHONIOENCODING"] = "utf-8"
+    env["AXV_TTS"] = tts
+    if voice:
+        env["AXV_VOICE"] = voice
+    return env
+
+
+def find_scene_class(src: str) -> str:
+    m = re.search(r"^class\s+(\w+)\s*\(([^)]*Scene[^)]*)\)\s*:", src, re.M)
+    if not m:
+        raise SystemExit(json.dumps({"ok": False, "error": "No Scene subclass in file."}))
+    return m.group(1)
+
+
+def main() -> None:
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="replace")
+    ap = argparse.ArgumentParser()
+    ap.add_argument("scene_file")
+    ap.add_argument("--lang", required=True, choices=["en", "ar", "tr"])
+    ap.add_argument("--narration", choices=["en", "ar", "tr"])
+    ap.add_argument("--voice")
+    ap.add_argument("--tts", choices=["edge", "gemini"], default=os.environ.get("AXV_TTS", "edge"))
+    ap.add_argument("--quality", default="m", choices=["l", "m", "h"])
+    ap.add_argument("--timeout", type=int, default=900)
+    args = ap.parse_args()
+
+    scene_path = Path(args.scene_file).resolve()
+    lang_dir = scene_path.parent.parent
+    videos = lang_dir / "videos"
+    cache = lang_dir / "voice_cache"
+    videos.mkdir(parents=True, exist_ok=True)
+    cache.mkdir(parents=True, exist_ok=True)
+
+    scene = find_scene_class(scene_path.read_text(encoding="utf-8"))
+    with tempfile.TemporaryDirectory(prefix="axv-render-") as media:
+        cmd = [sys.executable, "-m", "manim", "render", f"-q{args.quality}", "--format=mp4",
+               f"--media_dir={media}", "--disable_caching", str(scene_path), scene]
+        try:
+            r = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace",
+                               timeout=args.timeout, cwd=str(scene_path.parent), stdin=subprocess.DEVNULL,
+                               env=scene_env(args.lang, args.narration, args.voice, cache, args.tts))
+        except subprocess.TimeoutExpired:
+            print(json.dumps({"ok": False, "error": f"Render timed out after {args.timeout}s."}))
+            sys.exit(1)
+
+        mp4s = sorted(Path(media).rglob("*.mp4"), key=lambda p: p.stat().st_size, reverse=True)
+        mp4s = [p for p in mp4s if "partial_movie_files" not in p.parts]
+        if r.returncode != 0 or not mp4s:
+            tail = "\n".join((r.stderr or r.stdout or "").strip().splitlines()[-30:])
+            print(json.dumps({"ok": False, "error": tail}, ensure_ascii=False))
+            sys.exit(1)
+
+        dest = videos / f"{scene_path.stem}.mp4"
+        shutil.copyfile(mp4s[0], dest)
+    tts = args.tts
+    if tts == "gemini" and "using edge-tts" in (r.stderr or ""):
+        tts = "edge (no GEMINI_API_KEY)"
+    print(json.dumps({"ok": True, "video": str(dest), "scene_class": scene, "tts": tts}, ensure_ascii=False))
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,14 @@
+{
+  "abstract": "Özet",
+  "contents": "İçindekiler",
+  "original_text": "Orijinal metin ({lang})",
+  "stats": "{sections} bölüm · {videos} animasyonlu açıklama",
+  "view_on_arxiv": "arXiv'de görüntüle",
+  "footer": "Bu sayfa Claude Code için arXivisual ile oluşturuldu. Animasyonlar Manim ile yapıldı; seslendirme Microsoft Edge sinirsel sesleriyle. Yapay zekâ tarafından üretilen açıklamalar hata içerebilir; orijinal makaleye başvurun.",
+  "view_pdf": "PDF'yi aç",
+  "lang_names": {
+    "en": "İngilizce",
+    "ar": "Arapça",
+    "tr": "Türkçe"
+  }
+}

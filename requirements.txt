@@ -1,0 +1,9 @@
+# Python 3.10-3.13 (Manim has no wheels for newer versions yet)
+manim>=0.18.1
+manim-voiceover>=0.3.7
+edge-tts>=6.1.12
+beautifulsoup4>=4.12
+# PDF input (uploaded papers, theses, academic reports) and the arXiv no-HTML fallback
+pymupdf>=1.24
+# Optional: --tts gemini (Google AI Studio). Needs GEMINI_API_KEY set by you.
+google-genai>=2.25
