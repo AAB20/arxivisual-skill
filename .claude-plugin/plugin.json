@@ -1,0 +1,44 @@
+{
+  "name": "studyvisual",
+  "version": "1.0.0",
+  "description": "Turn course material (PDF, Word, PowerPoint, Excel, e-books, code, subtitles, archives and more) into a cited, offline study pack in English, Arabic, Turkish or Kurdish: summaries, explanations, mind maps, practice tests, FSRS flashcards, formula sheet and an interactive study page. Includes the arXivisual skill for narrated Manim paper explainers.",
+  "author": {
+    "name": "AAB20",
+    "url": "https://github.com/AAB20"
+  },
+  "homepage": "https://github.com/AAB20/arxivisual-skill",
+  "repository": "https://github.com/AAB20/arxivisual-skill",
+  "license": "Apache-2.0",
+  "keywords": [
+    "study",
+    "education",
+    "flashcards",
+    "quiz",
+    "summaries",
+    "mind-map",
+    "arabic",
+    "turkish",
+    "kurdish",
+    "manim",
+    "arxiv"
+  ],
+  "skills": [
+    "./.claude/skills/"
+  ],
+  "agents": [
+    "./.claude/agents/arxiv-manim-generator.md",
+    "./.claude/agents/arxiv-section-analyzer.md",
+    "./.claude/agents/arxiv-translator.md",
+    "./.claude/agents/arxiv-visual-qa.md",
+    "./.claude/agents/arxiv-viz-planner.md",
+    "./.claude/agents/sv-academic-summarizer.md",
+    "./.claude/agents/sv-assessment.md",
+    "./.claude/agents/sv-flashcard.md",
+    "./.claude/agents/sv-localization.md",
+    "./.claude/agents/sv-mindmap.md",
+    "./.claude/agents/sv-quality-assurance.md",
+    "./.claude/agents/sv-source-ingestion.md",
+    "./.claude/agents/sv-source-reconciliation.md",
+    "./.claude/agents/sv-visual-explainer.md"
+  ]
+}

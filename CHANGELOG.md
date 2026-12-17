@@ -1,0 +1,44 @@
+# Changelog
+
+## 1.0.0 - Studyvisual (unreleased)
+### Added
+- `/studyvisual` skill and `sv.py` CLI (`ingest`, `reclassify`, `analyze`, `search`, `show`, `validate`, `build`,
+  `export`, `analytics`, `modes`, `status`, `schemas`, `doctor`).
+- Ingestion of almost every course file type, each with an honest citation unit: PDF, Word, PowerPoint, Excel,
+  OpenDocument, CSV, text/Markdown/LaTeX, HTML/MHT, e-mail, EPUB/MOBI/FB2/XPS/SVG, about 90 code and data
+  formats, Jupyter notebooks, subtitles, images (OCR through Tesseract when installed); legacy and non-Microsoft
+  office files (.doc, .rtf, .ppt, .xls, Keynote, Pages, Numbers, Visio, ...) through optional LibreOffice with
+  real page numbers; video subtitle tracks through FFmpeg; optional local transcription (faster-whisper);
+  ZIP/TAR archives unpacked safely; wrong or missing extensions detected from the content; classification into six source types with confidence, reasons and user overrides; source priorities;
+  incremental re-ingest with stable source ids.
+- Cross-source analysis: key terms, definitions, candidate conflicts, duplicates, formulas (damaged ones flagged),
+  code snippets with indentation, coverage gaps.
+- Verified citations (`source_id`, page, quote) with exact, normalised and order-aware fuzzy matching; page
+  suggestions when a quote is on another page; provenance labels (source / AI explanation / inference).
+- JSON Schemas (version 1.0) for 13 files, with a built-in validator and per-artifact rules (answer formats,
+  exam-pattern origin needs a past exam, no exam predictions in en/ar/tr, damaged formulas without LaTeX, duplicate
+  flashcards, mind-map cycles).
+- Study artifacts: topic map with judged conflicts, summaries, three-level explanations, formula & code sheet, mind
+  map, question bank (10 types, practice exams), flashcards, QA report, learning analytics.
+- Offline `study.html` in English, Arabic (RTL) and Turkish: search, light/dark, practice and timed exam modes,
+  FSRS-4.5 flashcards, revision planner, analytics, source links, progress export/import/reset.
+- Exports: Markdown, answer key, CSV (UTF-8 BOM), Anki text import, `.apkg` (with genanki), PDF, SVG/PNG/Mermaid
+  mind maps.
+- Nine agents: `sv-source-ingestion`, `sv-source-reconciliation`, `sv-academic-summarizer`, `sv-mindmap`,
+  `sv-assessment`, `sv-flashcard`, `sv-visual-explainer`, `sv-localization`, `sv-quality-assurance`.
+- Modes: quick, full, exam, flashcards, recall, mindmap, visual, revision, summary.
+- 115 unit/integration tests with synthetic en/ar/tr fixtures; documentation in English, Arabic and Turkish.
+
+### Fixed
+- PDF pages with a short real text (title slides) were reported as empty; only blank pages are now.
+- PDF files were left open after reading (Windows could not move or delete them).
+
+### Changed
+- `README.md` now describes Studyvisual; the arXivisual guide moved to `docs/ARXIVISUAL.md`.
+- `requirements.txt` groups required, optional and video dependencies.
+
+### Unchanged
+- The arXivisual skill, its five agents and scripts. `/arxivisual` works as before; `/studyvisual --paper` routes to it.
+
+## 0.x - arXivisual
+- Narrated Manim explainer videos and a reader page for arXiv papers and research PDFs, in Arabic, Turkish and English.

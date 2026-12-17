@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "lang": "en",
+  "formulas": [
+    {"id": "F1", "name": "Merge sort recurrence", "latex": "T(n) = 2T\\left(\\frac{n}{2}\\right) + n", "topic_id": "T1.1", "status": "from_source",
+     "variables": [{"symbol": "T(n)", "meaning": "running time on n elements"}, {"symbol": "n", "meaning": "number of elements"}],
+     "application": "Running time of divide-and-conquer algorithms that split in half and do linear extra work.",
+     "citations": [{"source_id": "{{LEC}}", "page": 2, "quote": "T(n) = 2T(n/2) + n"}]},
+    {"id": "F2", "name": "Load factor", "latex": "\\alpha = \\frac{n}{m}", "topic_id": "T2", "status": "from_source",
+     "variables": [{"symbol": "n", "meaning": "stored keys"}, {"symbol": "m", "meaning": "number of buckets"}],
+     "citations": [{"source_id": "{{PPT}}", "page": 2, "quote": "Load factor = n / m"}]},
+    {"id": "F3", "name": "Appendix recurrence (damaged)", "status": "damaged", "source_text": "T(n) = 2T(n/2 + ?",
+     "notes": "The PDF shows an undecodable symbol and an unclosed bracket.",
+     "citations": [{"source_id": "{{TXT}}", "page": 3, "quote": "A damaged equation from a scanned appendix"}]}
+  ],
+  "code": [
+    {"id": "K1", "title": "Merge sort (Python)", "language": "python", "kind": "algorithm", "provenance": "source", "topic_id": "T1.1",
+     "code": "def merge_sort(a):\n    if len(a) <= 1:\n        return a\n    mid = len(a) // 2\n    return merge(merge_sort(a[:mid]), merge_sort(a[mid:]))",
+     "explanation": "Base case: a list of length 0 or 1 is already sorted.",
+     "citations": [{"source_id": "{{LEC}}", "page": 4, "quote": "def merge_sort(a):"}]}
+  ]
+}

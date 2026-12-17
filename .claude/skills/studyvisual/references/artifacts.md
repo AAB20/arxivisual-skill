@@ -1,0 +1,79 @@
+# Artifacts
+
+All artifacts are JSON, `"schema_version": "1.0"`, with a `lang` (`en|ar|tr|ckb|kmr`). The JSON Schemas are in
+`../schemas/<name>.schema.json` (generated from `scripts/svlib/schemas.py` by `sv.py schemas --write`).
+Small valid examples are in `examples/` (source ids there are placeholders such as `{{LEC}}`; real files use ids from
+`sources/source-index.json`). Write JSON with `\\` for every LaTeX backslash (`"\\frac{a}{b}"`).
+
+| Name | Path (course lang) | Other language | Written by |
+|---|---|---|---|
+| topic-map | `analysis/topic-map.json` | `analysis/topic-map.<lang>.json` | sv-source-reconciliation |
+| summaries | `summaries/summaries.json` | `summaries.<lang>.json` | sv-academic-summarizer |
+| explanations | `explanations/explanations.json` | … | sv-academic-summarizer |
+| formula-sheet | `formulas/formula-sheet.json` | … | sv-academic-summarizer |
+| mindmap | `mindmaps/mindmap.json` | … | sv-mindmap |
+| question-bank | `assessments/question-bank.json` | … | sv-assessment |
+| flashcards | `flashcards/flashcards.json` | … | sv-flashcard |
+| qa-report | `qa/qa-report.json` | `qa-report.<lang>.json` | sv-quality-assurance |
+
+## Shared pieces
+- **id**: `^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$`, unique inside the artifact. Keep ids stable when you revise or
+  translate (the study page stores progress by id).
+- **citation**: `{source_id, page, quote, note?}` - see `citations.md`.
+- **block**: `{id, text, provenance, citations, topic_id?, heading?}`. `text` is Markdown with `$...$` / `$$...$$`
+  math, `**bold**`, lists, `` `code` ``. Keep each block to one idea (2-6 sentences).
+- **topic_id** must exist in `topic-map.json` (warning otherwise).
+
+## topic-map
+- `topics[]`: `{id, title, parent (null for top level), sources: [{source_id, pages: [..]}], order?, description?,
+  taught?, title_original?, exam_evidence?: [citation to a PAST_EXAM]}`. A tree, no cycles; pages must exist.
+- `terminology[]`: `{id, term, original, original_lang?, translations?: {ar, tr, en}, topic_id?, note?, citations?}`.
+- `conflicts[]`: `{id, term, kind (definition|formula|notation|fact|scope|terminology), positions: [≥2 {source_id, statement,
+  citation}], explanation, is_real_conflict?, recommendation?, topic_id?}`. Positions come from different sources.
+- `gaps[]`: `{id, kind, description, topic_id?, citations?}`; kinds: `taught_not_in_textbook`, `textbook_only`,
+  `missing_explanation`, `missing_pages`, `extraction_problem`, `other`.
+
+## summaries
+Required: `quick` (short review, one block per key idea). Optional: `comprehensive`, `exam_focused`, `chapters[]`
+(`{id, title, topic_id?, blocks[]}`), `definitions[]` (`{id, term, term_original?, text, provenance, citations}`),
+`comparisons[]` (`{id, title, columns, rows: [{label, cells}], provenance, citations}`), `examples[]` (blocks),
+`misconceptions[]` (`{id, wrong, right, provenance, citations}`).
+`exam_focused` describes what past exams *did* ask, with citations to them; it never predicts.
+
+## explanations
+`concepts[]`: `{id, title, title_original?, topic_id?, levels: {beginner, intermediate, advanced} (blocks),
+steps?: [strings], real_world_example?, technical_example?, analogy?, derivation? (blocks)}`. The three levels must
+differ (warning if two are identical). Beginner: no jargon without a definition; advanced: precise, formal.
+
+## formula-sheet
+- `formulas[]`: `{id, name, status, citations, latex?, source_text?, notes?, variables?: [{symbol, meaning, unit?}],
+  application?, example?, topic_id?}`.
+  - `status: "from_source"`: `latex` written from the source; must parse (balanced braces, known structure).
+  - `"reconstructed"`: the source was garbled but the formula is certain from context: `source_text` (what the page
+    shows) and `notes` (why you are sure) are required.
+  - `"damaged"`: unreadable: `source_text` required, **no `latex`**. The page shows it as damaged.
+- `code[]`: `{id, title, language, code, provenance, citations, explanation?, kind?, topic_id?}`; keep indentation.
+- `symbols[]`: `{symbol, meaning, unit?, citations}`.
+
+## mindmap
+`{root, nodes: [{id, label, kind, parent, detail?, latex?, topic_id?, label_original?, citations?}],
+relations: [{from, to, type, label?}]}`. Kinds: `root, topic, subtopic, concept, definition, formula, example`.
+One root (parent `null`), every other node reaches it, no cycles. Relation types: `depends_on, part_of,
+contrasts_with, causes, example_of, uses, leads_to, equivalent_to, generalizes`. Labels ≤ 40 characters; detail holds the longer text.
+
+## question-bank
+See `questions.md`. `questions[]` plus optional `exams[]` (`{id, title, question_ids, duration_minutes?,
+instructions?}`); exam question ids must exist.
+
+## flashcards
+`cards[]`: `{id, format, front, back, provenance, citations, topic_id?, tags?}`; formats `definition, qa, term,
+formula, concept_example, problem_solution`. One fact per card: a front that asks two questions, or a back over
+600 characters, gets a warning. Duplicate or near-duplicate fronts (after normalisation) are errors.
+
+## qa-report
+`{schema_version, checked_at?, findings: [{artifact, item_id, severity (info|warn|error), problem, action?,
+exclude?}], summary?}`. `exclude: true` removes the item from the study page and exports.
+
+## Validation outcome
+`sv.py validate` writes `qa/validation-report.json`. Per artifact: `valid`, `partial` (some items excluded),
+`invalid` (top-level problem, nothing used) or `missing`. Item-level errors exclude only that item.

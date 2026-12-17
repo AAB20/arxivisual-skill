@@ -1,0 +1,15 @@
+{
+  "schema_version": "1.0",
+  "lang": "en",
+  "concepts": [
+    {"id": "X1", "title": "Why merge sort takes O(n log n) time", "topic_id": "T1.1",
+     "levels": {
+       "beginner": {"id": "X1b", "provenance": "ai_explanation", "text": "Each round cuts the problem in half, and merging all the pieces of one round touches every element once. Halving n items takes about $\\log_2 n$ rounds, so the total work is about $n \\log_2 n$.", "citations": []},
+       "intermediate": {"id": "X1i", "provenance": "source", "text": "The recurrence $T(n) = 2T(n/2) + n$ has two half-size subproblems plus linear merging work. Solving it gives $O(n \\log n)$.",
+         "citations": [{"source_id": "{{LEC}}", "page": 2, "quote": "T(n) = 2T(n/2) + n"}]},
+       "advanced": {"id": "X1a", "provenance": "ai_explanation", "text": "In the recursion tree each level costs $cn$ and there are $\\log_2 n + 1$ levels, so $T(n) = cn(\\log_2 n + 1) = \\Theta(n \\log n)$. This is case 2 of the master theorem with $a = b = 2$.", "citations": []}
+     },
+     "steps": ["Split the array into two halves.", "Sort each half recursively.", "Merge the two sorted halves in linear time."],
+     "real_world_example": {"id": "X1r", "provenance": "ai_explanation", "text": "Sorting a pile of exam papers: two assistants each sort half, then you merge the two sorted piles by always taking the smaller top paper.", "citations": []}}
+  ]
+}

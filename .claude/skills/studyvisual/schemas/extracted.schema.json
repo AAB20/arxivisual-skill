@@ -1,0 +1,181 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://studyvisual.local/schemas/extracted.schema.json",
+  "title": "extracted",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "source_id",
+    "filename",
+    "format",
+    "units",
+    "extraction"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "pattern": "^1\\.\\d+$"
+    },
+    "source_id": {
+      "type": "string"
+    },
+    "filename": {
+      "type": "string",
+      "minLength": 1
+    },
+    "format": {
+      "type": "string"
+    },
+    "lang": {
+      "type": "string"
+    },
+    "title": {
+      "type": "string"
+    },
+    "units": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "page",
+          "label",
+          "kind",
+          "text",
+          "status",
+          "warnings"
+        ],
+        "properties": {
+          "page": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "page",
+              "slide",
+              "block",
+              "image",
+              "sheet",
+              "cell",
+              "segment"
+            ]
+          },
+          "heading": {
+            "type": "string"
+          },
+          "section": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          },
+          "lang": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "ocr",
+              "transcribed",
+              "ocr_needed",
+              "empty",
+              "error"
+            ]
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "outline": {
+      "type": "array"
+    },
+    "extraction": {
+      "type": "object",
+      "required": [
+        "status",
+        "warnings"
+      ]
+    }
+  },
+  "$defs": {
+    "citation": {
+      "type": "object",
+      "required": [
+        "source_id",
+        "page",
+        "quote"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "source_id": {
+          "type": "string",
+          "pattern": "^src-[0-9a-f]{8}$"
+        },
+        "page": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "quote": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 400
+        },
+        "note": {
+          "type": "string"
+        }
+      }
+    },
+    "block": {
+      "type": "object",
+      "required": [
+        "id",
+        "text",
+        "provenance",
+        "citations"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:\\-]{0,63}$"
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1
+        },
+        "provenance": {
+          "type": "string",
+          "enum": [
+            "source",
+            "ai_explanation",
+            "inference"
+          ]
+        },
+        "citations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/citation"
+          }
+        },
+        "topic_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:\\-]{0,63}$"
+        },
+        "heading": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

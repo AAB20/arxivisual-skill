@@ -8,6 +8,8 @@ argument-hint: <arxiv-id-or-url | file.pdf | pdf-url> [--id NAME] [--lang ar|tr|
 
 You orchestrate a multi-agent pipeline: fetch paper → pick concepts → plan → write Manim → validate → render → visual QA → localize → build reader page.
 Claude does all the reasoning through the subagents below; no external LLM API key is used.
+When this skill comes from the `studyvisual` plugin, the agents are listed as `studyvisual:arxiv-...`; use
+whichever form the available agent list shows.
 
 `$SKILL` below means this skill's base directory (shown when the skill loads, e.g. `.claude/skills/arxivisual`).
 `$OUT` means `output/<id>` (the arXiv id, or the folder name fetch_paper prints for a PDF) in the current working directory, and `$LD` means `$OUT/<lang>`.

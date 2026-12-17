@@ -1,0 +1,10 @@
+{
+  "schema_version": "1.0",
+  "lang": "ar",
+  "cards": [
+    {"id": "FC1", "format": "definition", "topic_id": "T3", "front": "ما الخوارزمية؟", "back": "مجموعة من الخطوات المحددة والمرتبة لحل مشكلة في عدد منتهٍ من الخطوات.",
+     "provenance": "source", "citations": [{"source_id": "{{ARB}}", "page": 2, "quote": "الخوارزمية هي مجموعة من الخطوات المحددة والمرتبة"}]},
+    {"id": "FC2", "format": "formula", "topic_id": "T1.1", "front": "علاقة التكرار للترتيب بالدمج (merge sort)", "back": "$T(n) = 2T(n/2) + n$",
+     "provenance": "source", "citations": [{"source_id": "{{LEC}}", "page": 2, "quote": "T(n) = 2T(n/2) + n"}]}
+  ]
+}

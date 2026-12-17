@@ -1,0 +1,14 @@
+{
+  "schema_version": "1.0",
+  "lang": "ar",
+  "root": "N0",
+  "nodes": [
+    {"id": "N0", "label": "هياكل البيانات والخوارزميات", "kind": "root", "parent": null},
+    {"id": "N1", "label": "تعريف الخوارزمية", "kind": "topic", "parent": "N0", "topic_id": "T3"},
+    {"id": "N1a", "label": "التعقيد الزمني", "kind": "concept", "parent": "N1"},
+    {"id": "N2", "label": "خوارزميات الترتيب", "kind": "topic", "parent": "N0", "topic_id": "T1"},
+    {"id": "N2a", "label": "الترتيب بالدمج", "kind": "subtopic", "parent": "N2", "topic_id": "T1.1"},
+    {"id": "N2b", "label": "الترتيب السريع", "kind": "subtopic", "parent": "N2"}
+  ],
+  "relations": [{"from": "N2a", "to": "N2b", "type": "contrasts_with", "label": "أسوأ حالة"}]
+}

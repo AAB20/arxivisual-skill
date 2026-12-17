@@ -1,0 +1,39 @@
+{
+  "schema_version": "1.0",
+  "lang": "en",
+  "topics": [
+    {"id": "T1", "title": "Sorting algorithms", "parent": null, "order": 1, "taught": true,
+     "description": "Comparison sorts taught in lecture 3, with the textbook's analysis.",
+     "sources": [{"source_id": "{{LEC}}", "pages": [1, 2, 4]}, {"source_id": "{{TXT}}", "pages": [1, 2, 3]}]},
+    {"id": "T1.1", "title": "Merge sort", "parent": "T1", "order": 1, "taught": true,
+     "sources": [{"source_id": "{{LEC}}", "pages": [2, 4]}, {"source_id": "{{TXT}}", "pages": [3]}],
+     "exam_evidence": [{"source_id": "{{EXM}}", "page": 1, "quote": "Trace merge sort on the array [5, 2, 4, 6, 1, 3] and show every merge step."}]},
+    {"id": "T1.2", "title": "Quicksort", "parent": "T1", "order": 2, "taught": true,
+     "sources": [{"source_id": "{{HND}}", "pages": [1]}, {"source_id": "{{TXT}}", "pages": [2]}]},
+    {"id": "T1.3", "title": "Stability", "parent": "T1", "order": 3, "taught": true,
+     "sources": [{"source_id": "{{LEC}}", "pages": [4]}, {"source_id": "{{HND}}", "pages": [2]}]},
+    {"id": "T2", "title": "Hashing", "parent": null, "order": 2, "taught": true,
+     "sources": [{"source_id": "{{PPT}}", "pages": [1, 2]}]}
+  ],
+  "terminology": [
+    {"id": "TERM1", "term": "merge sort", "original": "merge sort", "original_lang": "en", "translations": {"ar": "الترتيب بالدمج", "tr": "birleştirmeli sıralama"}, "topic_id": "T1.1"},
+    {"id": "TERM2", "term": "load factor", "original": "load factor", "original_lang": "en", "translations": {"ar": "معامل التحميل", "tr": "yük faktörü"}, "topic_id": "T2",
+     "citations": [{"source_id": "{{PPT}}", "page": 2, "quote": "Load factor = n / m"}]}
+  ],
+  "conflicts": [
+    {"id": "C1", "topic_id": "T1.2", "term": "Quicksort running time", "kind": "fact", "is_real_conflict": true,
+     "positions": [
+       {"source_id": "{{HND}}", "statement": "The handout calls quicksort an O(n log n) algorithm that always beats merge sort.",
+        "citation": {"source_id": "{{HND}}", "page": 1, "quote": "Quicksort is defined as an O(n log n) algorithm that always beats merge sort."}},
+       {"source_id": "{{TXT}}", "statement": "The textbook says quicksort's worst case is quadratic; O(n log n) is its expected time on random input.",
+        "citation": {"source_id": "{{TXT}}", "page": 2, "quote": "Quicksort is defined as a divide-and-conquer method whose worst-case running time is quadratic in the number of elements."}}
+     ],
+     "explanation": "The handout states the typical (expected) case as if it held always. The textbook separates expected O(n log n) time from the quadratic worst case.",
+     "recommendation": "Use the professor's wording for terminology, but know the worst case from the textbook."}
+  ],
+  "gaps": [
+    {"id": "G1", "topic_id": "T1.2", "kind": "taught_not_in_textbook", "description": "The course uses the Lomuto partition scheme, which the textbook chapter does not name.",
+     "citations": [{"source_id": "{{HND}}", "page": 1, "quote": "in this course we use the Lomuto partition scheme"}]},
+    {"id": "G2", "kind": "missing_pages", "description": "Slide 3 of lecture 3 has no text (blank page in the export)."}
+  ]
+}

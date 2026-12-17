@@ -1,0 +1,14 @@
+{
+  "name": "studyvisual",
+  "owner": { "name": "AAB20", "url": "https://github.com/AAB20" },
+  "metadata": { "description": "Studyvisual and arXivisual skills for Claude Code." },
+  "plugins": [
+    {
+      "name": "studyvisual",
+      "source": "./",
+      "description": "Cited, offline study packs from course material (en/ar/tr/ckb/kmr), plus arXivisual paper explainer videos.",
+      "version": "1.0.0",
+      "category": "education"
+    }
+  ]
+}
