@@ -5,3 +5,4 @@ media/
 .env
 *.env
 voice_cache/
+dist/

@@ -109,6 +109,15 @@ class CliTests(unittest.TestCase):
 
 
 class DocsExamplesTests(unittest.TestCase):
+    def test_bundled_agent_copies_match_agents(self):
+        """references/agents/ is what the skill reads when uploaded without its agents; it must equal .claude/agents."""
+        root = Path(__file__).resolve().parents[1] / ".claude"
+        agents = sorted((root / "agents").glob("sv-*.md"))
+        copies = root / "skills" / "studyvisual" / "references" / "agents"
+        self.assertEqual([a.name for a in agents], sorted(c.name for c in copies.glob("*.md")))
+        for a in agents:
+            self.assertEqual(a.read_bytes(), (copies / a.name).read_bytes(), a.name)
+
     def test_reference_examples_match_tested_fixtures(self):
         """references/examples/ is what agents read; it must be the artifact set the tests validate."""
         ex = ROOT / ".claude" / "skills" / "studyvisual" / "references" / "examples"
