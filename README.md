@@ -1,128 +1,123 @@
-# arXivisual for Claude Code: Arabic · Türkçe · English
+# Studyvisual 1.0 for Claude Code: English · العربية · Türkçe · کوردی · Kurdî
 
-Turn any arXiv paper, or your own research PDF (paper, thesis, academic or technical report), into a scrollable reader page with short **narrated animated explainers**, in **Arabic (RTL)**, **Turkish** or English. It runs entirely inside [Claude Code](https://claude.com/claude-code) as a **skill plus five subagents**, so Claude does the reading, planning and Manim coding and no extra LLM API key is needed.
+Studyvisual turns your course material (lecture slides and PDFs, professor notes, textbook chapters, references,
+past exams) into a **cited, offline study pack**: summaries, explanations at three levels, mind maps, practice tests
+with answer keys, spaced-repetition flashcards, a formula sheet, learning analytics, and one interactive study page.
+It works in **English, Arabic (right-to-left), Turkish and Kurdish** (Sorani `ckb`, right-to-left; Kurmanji `kmr`), and runs inside [Claude Code](https://claude.com/claude-code)
+as a skill with nine subagents. Claude does the writing; Python scripts do extraction, checking and building. No
+extra LLM API key, database or cloud service is needed.
 
-Inspired by [rajshah6/arXivisual](https://github.com/rajshah6/arXivisual) (Next.js + FastAPI + Azure OpenAI). This is a clean-room rewrite of the same idea as a Claude Code skill. None of the upstream code is copied.
+**Every statement points back to a page** of a file you gave, or is labelled as an AI explanation. A validator checks
+each quoted passage against the cited page before anything reaches the study page, and removes what fails.
 
-![Frames from Arabic explainer videos made by the skill: an OS layer diagram, the Linux kernel, an iOS timeline and a device comparison](assets/preview.png)
+Studyvisual grew out of [arXivisual](docs/ARXIVISUAL.md) (narrated Manim videos for research papers). That pipeline
+is still here, unchanged: `/arxivisual <paper>` or `/studyvisual --paper <paper>`.
 
-*Frames from an Arabic run on a five-page report about operating systems.*
+[العربية](README.ar.md) · [Türkçe](README.tr.md) · [کوردی (سۆرانی)](README.ckb.md) · [Kurdî (Kurmancî)](README.kmr.md)
 
 ```
-/arxivisual 1706.03762 --lang ar
-/arxivisual https://arxiv.org/abs/2010.11929 --lang tr --max-videos 2   # only the 2 best concepts
-/arxivisual 2612.05714 --lang ar --sections S3,S4                     # only these sections
-/arxivisual "D:/papers/my-thesis.pdf" --lang ar                        # an uploaded PDF: paper, thesis or report
-/arxivisual https://example.edu/tech-report.pdf --lang tr --id tech-report
+/studyvisual "D:/courses/CS201/" --lang en
+/studyvisual lectures/ textbook_ch2.pdf midterm_2024.pdf --mode exam --lang ar
+/studyvisual week3_slides.pptx notes.docx --mode flashcards,mindmap --export anki,md --lang tr
+/studyvisual output/cs201 --mode revision --progress progress-cs201.json
+/studyvisual --paper 1706.03762 --lang ar        # the original arXivisual video pipeline
 ```
+
+## What you get
+| | |
+|---|---|
+| **Sources** | Almost any file a course comes in: PDF, Word, PowerPoint, Excel, OpenDocument, CSV, text/Markdown/LaTeX, web pages, e-mails, e-books, source code, Jupyter notebooks, subtitles, images (OCR), ZIP/TAR archives; with LibreOffice also .doc/.ppt/.xls, Keynote, Pages and more; videos via their subtitles or local transcription ([full list](docs/en/FORMATS.md#input-formats)). Each file is classified as lecture, professor notes, textbook, academic reference, past exam or supplementary material; you can override it. |
+| **Cross-source analysis** | Shared terms, coverage, duplicates, formulas, code, gaps (taught but not in the textbook, textbook-only). Conflicting definitions are shown **side by side with both citations**, never merged. |
+| **Summaries** | Quick review, comprehensive, exam-focused (from past exams you gave, never predictions), per chapter, definitions, comparisons, examples, misconceptions. |
+| **Explanations** | Beginner / intermediate / advanced for the hard concepts, with steps and examples; original terms kept. |
+| **Mind map** | Interactive (collapsible) in the page, plus SVG, PNG (not for Arabic script), Mermaid; RTL layout for Arabic and Sorani. |
+| **Practice tests** | 10 question types, 4 difficulty levels, learning objectives, explanations, citations; practice mode with instant feedback or timed exam mode; separate answer key. |
+| **Flashcards** | 6 formats, deduplicated, FSRS-4.5 scheduling in the page (new / learning / scheduled / due / difficult / mastered); CSV and Anki export. |
+| **Formula & code sheet** | LaTeX (rendered with KaTeX), variables, use cases; damaged formulas are flagged, never guessed. |
+| **Analytics** | Accuracy per topic, weak topics (only after 3+ attempts), flashcard state, recommendations; never claims mastery. |
+| **Study page** | One offline `study.html`: search, light/dark, language switch, source viewer links, planner, progress export/import. |
 
 ## How it works
-
 ```
-fetch_paper.py (arXiv or PDF) ─► arxiv-section-analyzer (×sections, parallel) ─► 1 video per section
-                                                                    │
-   arxiv-translator ◄── paper.json                                  ▼
-        │                                       arxiv-viz-planner (×N, parallel)
-        │                                                           ▼
-        │                                     arxiv-manim-generator (×N, self-validates)
-        │                                                           ▼
-        │                          validate_scene.py ─► render.py (Manim + TTS)      ─┐
-        │                                   ▲  fix loop ≤3                             │
-        │                                   └──────────── arxiv-visual-qa ◄── frames ◄─┘
-        ▼
-  build_reader.py ─► output/<id>/<lang>/index.html
+ files ─► sv.py ingest ─► extract (pages/slides/blocks) ─► classify ─► sources/ + manifest.json
+                                    │
+                         sv.py analyze (terms, conflicts, formulas, code, gaps)
+                                    │
+             sv-source-ingestion (review types) · sv-source-reconciliation (topic map, conflicts)
+                                    │
+   ┌────────────── parallel ─────────────────────────────────────────────────────┐
+   sv-academic-summarizer   sv-mindmap   sv-assessment   sv-flashcard   sv-visual-explainer
+   └──────────────────────────────────┬──────────────────────────────────────────┘
+                         sv.py validate (schemas + every citation) ─► repair loop (≤2)
+                                    │
+                         sv-quality-assurance (answer keys, support, tone) ─► qa-report
+                                    │
+                         sv.py build ─► study.html, practice-test.html, mindmap.html, md/csv/anki/pdf
 ```
+Details: [docs/en/ARCHITECTURE.md](docs/en/ARCHITECTURE.md) · agents: [docs/en/AGENTS.md](docs/en/AGENTS.md).
 
-| Piece | Path |
-|---|---|
-| Skill (orchestrator) | `.claude/skills/arxivisual/SKILL.md` |
-| Subagents | `.claude/agents/arxiv-{section-analyzer,viz-planner,manim-generator,visual-qa,translator}.md` |
-| Scripts | `.claude/skills/arxivisual/scripts/` |
-| Rules given to agents | `.claude/skills/arxivisual/references/` |
-
-### Language support
-- **On-screen text:** Arabic goes through Pango via `ltext()` in `axv_runtime.py`, which gives joined letters and right-to-left order. Layout mirrors for RTL with `row()` and `reading_edge()`. Math always stays in LaTeX, left-to-right. The validator rejects Arabic inside `Tex`/`MathTex`.
-- **Narration:** free Microsoft Edge neural voices through `edge-tts`: `ar-SA-HamedNeural`, `tr-TR-AhmetNeural`, `en-US-AndrewNeural`. You can pick any other voice with `--voice`, e.g. `ar-EG-SalmaNeural` or `tr-TR-EmelNeural`.
-- **Gemini voices (optional):** `--tts gemini` uses Gemini TTS from Google AI Studio for a more natural delivery. Create a key at https://aistudio.google.com/apikey and set it yourself:
-  ```powershell
-  [Environment]::SetEnvironmentVariable("GEMINI_API_KEY", "<your key>", "User")
-  ```
-  Pick a voice with `--voice Kore` (default `Charon`). Without the key the run falls back to edge-tts. Free-tier keys have low per-minute limits; the service retries with backoff.
-- **PDF input:** a local `.pdf` or a PDF URL. `pdf_sections.py` finds the structure from font sizes and numbering: chapters for theses and reports ("Chapter 2", "2. BÖLÜM", "الفصل الثاني"), numbered or Roman sections for papers. It drops the table of contents, front matter, running headers and references, takes the Abstract/Özet/المستخلص as the abstract, and detects whether the document is in English, Arabic or Turkish. Scanned PDFs need OCR first. The reader page links to the uploaded PDF.
-- **One video per section** by default (`--max-videos N` for only the N best concepts, `--sections` to pick sections).
-- **Reader page:** `dir="rtl"` for Arabic, Noto Naskh/Kufi Arabic fonts, KaTeX math, a translated summary per section with the English original in a fold, and a language switcher.
+## Install as a Claude Code plugin
+```
+/plugin marketplace add AAB20/arxivisual-skill
+/plugin install studyvisual@studyvisual
+```
+This adds both skills (`/studyvisual`, `/arxivisual`) and their 14 agents to every project. Then install the Python
+packages below once; the scripts run with the Python on your `PATH`.
 
 ## Setup
-
-Requirements: Python **3.10-3.13**, FFmpeg, a LaTeX distribution, and internet access for arXiv and the TTS voices.
+Python 3.10 or newer. Only PyMuPDF is required for the study pipeline.
 
 Windows:
 ```powershell
-winget install Gyan.FFmpeg
-winget install MiKTeX.MiKTeX
 py -3.12 -m venv .venv
-.venv\Scripts\python -m pip install -r requirements.txt
-.venv\Scripts\python .claude\skills\arxivisual\scripts\doctor.py --lang ar
+.venv\Scripts\python -m pip install pymupdf python-docx
+.venv\Scripts\python .claude\skills\studyvisual\scripts\sv.py doctor
 ```
-macOS and Linux:
+macOS / Linux:
 ```bash
-brew install ffmpeg cairo pango mactex-no-gui   # or apt: ffmpeg libcairo2-dev libpango1.0-dev texlive-latex-extra
-uv venv -p 3.12 && uv pip install -r requirements.txt
-.venv/bin/python .claude/skills/arxivisual/scripts/doctor.py --lang ar
+python3 -m venv .venv && .venv/bin/pip install pymupdf python-docx
+.venv/bin/python .claude/skills/studyvisual/scripts/sv.py doctor
 ```
-Optional: install **Noto Naskh Arabic**, which looks better than Arial/Segoe UI in the videos.
+Optional: LibreOffice (legacy and Apple/OpenDocument office files), `genanki` (Anki `.apkg`), Tesseract with
+`eng+ara+tur` data, plus `ckb`/`kmr` for Kurdish (scanned pages), FFmpeg or `faster-whisper` (lecture recordings), and for videos the full
+`requirements.txt` plus FFmpeg and LaTeX ([docs/en/INSTALL.md](docs/en/INSTALL.md)).
 
-Get the files first:
+Open this folder in Claude Code and run `/studyvisual <files>`. To use it in other projects, copy
+`.claude/skills/studyvisual` (and `.claude/skills/arxivisual` for videos) to `~/.claude/skills/`, and
+`.claude/agents/sv-*.md` (and `arxiv-*.md`) to `~/.claude/agents/`.
+
+Output goes to `output/<course-id>/` ([docs/en/FORMATS.md](docs/en/FORMATS.md)):
+```
+manifest.json  sources/  analysis/  summaries/  explanations/  mindmaps/  assessments/  flashcards/
+formulas/  qa/  analytics/  exports/  <lang>/videos/  study.html
+```
+
+## Privacy
+Your files stay on your machine. Nothing is uploaded. The study page makes no network requests except loading the
+KaTeX math renderer from a CDN when online (without it, formulas show as LaTeX source). Progress is stored in the
+browser's local storage; you can export, import and reset it. Optional external services (Gemini TTS for video
+narration) are used only if you configure them yourself.
+
+## Tests
 ```bash
-git clone https://github.com/AAB20/arxivisual-skill.git
-cd arxivisual-skill
+python -m unittest discover -s tests -v
 ```
+126 tests on synthetic fixtures (English/Arabic/Turkish PDFs, Sorani and Kurmanji documents, a DOCX handout, a PPTX, a past exam, about 30 other file formats, a conflicting
+definition, a scanned page, a damaged PDF, formulas and code): extraction, classification, citations, validation
+(including 15 deliberately broken artifacts), study-page payload, RTL build, exports, FSRS (Python vs the page's
+JavaScript), analytics, schemas, and the legacy arXivisual scripts. See [docs/en/LIMITATIONS.md](docs/en/LIMITATIONS.md)
+for what is not covered.
 
-Then open this folder in Claude Code and run `/arxivisual <paper>`. To use it in other projects, copy `.claude/skills/arxivisual` to `~/.claude/skills/` and `.claude/agents/arxiv-*.md` to `~/.claude/agents/`.
+## Documentation
+English: [install](docs/en/INSTALL.md) · [CLI](docs/en/CLI.md) · [workflows](docs/en/WORKFLOWS.md) ·
+[architecture](docs/en/ARCHITECTURE.md) · [agents](docs/en/AGENTS.md) · [schemas](docs/en/SCHEMAS.md) ·
+[formats](docs/en/FORMATS.md) · [troubleshooting](docs/en/TROUBLESHOOTING.md) · [limitations](docs/en/LIMITATIONS.md)
+· [changelog](CHANGELOG.md) · [migration from arXivisual](docs/MIGRATION_PLAN.md) · [arXivisual guide](docs/ARXIVISUAL.md)
 
-Output lands in `output/<id>/<lang>/` (for a PDF, `<id>` comes from the file name, or `--id`; the PDF is copied to `output/<id>/paper.pdf`) (`index.html`, `videos/`, `scenes/`, `plans/`).
+العربية: [README.ar.md](README.ar.md) · [دليل الاستخدام](docs/ar/GUIDE.md)
+Türkçe: [README.tr.md](README.tr.md) · [Kullanım kılavuzu](docs/tr/GUIDE.md)
+کوردی (سۆرانی): [README.ckb.md](README.ckb.md) · Kurdî (Kurmancî): [README.kmr.md](README.kmr.md)
 
 ## License
-
-Apache License 2.0, see [LICENSE](LICENSE). Generated videos and pages are AI-written; check them before you rely on them.
-
----
-
-## العربية
-
-**arXivisual لـ Claude Code** يحوّل أي ورقة بحثية من arXiv، أو ملف PDF ترفعه بنفسك (بحث أو رسالة ماجستير/دكتوراه أو تقرير أكاديمي)، إلى صفحة قراءة مع **شروحات متحركة مُعلَّق عليها صوتيًا** باللغة العربية (من اليمين إلى اليسار) أو التركية أو الإنجليزية. يعمل كـ **مهارة (Skill)** مع **خمسة وكلاء فرعيين** داخل Claude Code، ولا يحتاج إلى مفتاح API إضافي.
-
-```
-/arxivisual 1706.03762 --lang ar
-/arxivisual "D:/papers/thesis.pdf" --lang ar
-```
-
-- ملفات PDF: يكفي تمرير مسار الملف أو رابطه. يتعرّف على الفصول ("الفصل الثاني"، "Chapter 2"، "2. BÖLÜM") والأقسام المرقّمة، ويحذف الفهرس والإهداء والمراجع، ويأخذ المستخلص ملخصًا. يدعم المستندات المكتوبة بالعربية أو التركية أو الإنجليزية. ملفات PDF الممسوحة ضوئيًا تحتاج إلى التعرّف الضوئي على الحروف (OCR) أولًا.
-- يُنشئ فيديو لكل قسم من أقسام الورقة افتراضيًا؛ `--max-videos 3` لأفضل 3 مفاهيم فقط، و`--sections S3,S4` لأقسام محددة.
-- النصوص العربية داخل الفيديو تُرسم عبر `ltext()` بحروف متصلة واتجاه صحيح، والمعادلات تبقى بصيغة LaTeX.
-- التعليق الصوتي بأصوات Microsoft Edge المجانية (`ar-SA-HamedNeural` افتراضيًا).
-- لصوت أكثر طبيعية: `--tts gemini` يستخدم Gemini TTS من Google AI Studio. أنشئ مفتاحًا من https://aistudio.google.com/apikey وضعه بنفسك في المتغير `GEMINI_API_KEY`، واختر الصوت بـ `--voice Kore` (الافتراضي `Charon`). بدون المفتاح يرجع المشروع إلى edge-tts.
-- صفحة القراءة باتجاه RTL، مع ملخص مترجم لكل قسم والنص الإنجليزي الأصلي قابلًا للطي.
-
-خطوات التثبيت موضحة في قسم **Setup** أعلاه (Python 3.10-3.13 وFFmpeg وLaTeX).
-
-## Türkçe
-
-**Claude Code için arXivisual**, herhangi bir arXiv makalesini veya kendi PDF dosyanızı (makale, tez, akademik rapor) **seslendirmeli animasyonlu açıklamalar** içeren bir okuma sayfasına dönüştürür. Türkçe, Arapça ve İngilizce desteklenir. Claude Code içinde bir **beceri (skill)** ve **beş alt ajan** olarak çalışır ve ek bir API anahtarı gerektirmez.
-
-```
-/arxivisual 1706.03762 --lang tr
-/arxivisual "D:/tezler/tez.pdf" --lang tr
-```
-
-- PDF dosyaları: dosya yolunu veya bağlantısını vermeniz yeterli. Bölümleri ("2. BÖLÜM", "Chapter 2", "الفصل الثاني") ve numaralı başlıkları bulur; içindekiler, teşekkür ve kaynaklar sayfalarını atlar, ÖZET kısmını özet olarak alır. Taranmış PDF'ler için önce OCR gerekir.
-- Varsayılan olarak makalenin her bölümü için bir video üretir; yalnızca en iyi 3 kavram için `--max-videos 3`, belirli bölümler için `--sections S3,S4`.
-- Ekrandaki Türkçe metinler `ltext()` ile doğru yazı tipinde çizilir (ğ, ş, ı, İ). Formüller LaTeX olarak kalır.
-- Seslendirme ücretsiz Microsoft Edge sesleriyle yapılır (varsayılan `tr-TR-AhmetNeural`).
-- Daha doğal ses için `--tts gemini`: Google AI Studio'nun Gemini TTS'i. https://aistudio.google.com/apikey adresinden bir anahtar alıp `GEMINI_API_KEY` ortam değişkenine kendiniz yazın; ses `--voice Kore` ile seçilir (varsayılan `Charon`). Anahtar yoksa edge-tts kullanılır.
-- Okuma sayfası her bölüm için Türkçe bir özet sunar. İngilizce orijinal metin açılır bir bölümde durur.
-
-Kurulum adımları yukarıdaki **Setup** bölümündedir.
-
----
-AI-generated explanations can contain mistakes. Always check the original paper.
+Apache License 2.0, see [LICENSE](LICENSE). Study material is AI-generated from your sources and can contain
+mistakes; check the cited pages before you rely on it.

@@ -1,0 +1,26 @@
+{
+  "schema_version": "1.0",
+  "lang": "en",
+  "root": "N0",
+  "nodes": [
+    {"id": "N0", "label": "CS201: Sorting and hashing", "kind": "root", "parent": null},
+    {"id": "N1", "label": "Sorting algorithms", "kind": "topic", "parent": "N0", "topic_id": "T1"},
+    {"id": "N1a", "label": "Merge sort", "kind": "subtopic", "parent": "N1", "topic_id": "T1.1",
+     "detail": "Divide-and-conquer: split, sort halves, merge.", "citations": [{"source_id": "{{LEC}}", "page": 2, "quote": "Merge sort is a divide-and-conquer algorithm"}]},
+    {"id": "N1a1", "label": "T(n) = 2T(n/2) + n", "kind": "formula", "parent": "N1a", "latex": "T(n) = 2T(n/2) + n",
+     "citations": [{"source_id": "{{LEC}}", "page": 2, "quote": "T(n) = 2T(n/2) + n"}]},
+    {"id": "N1b", "label": "Quicksort", "kind": "subtopic", "parent": "N1", "topic_id": "T1.2", "detail": "Partition around a pivot; worst case quadratic."},
+    {"id": "N1b1", "label": "Partition step", "kind": "concept", "parent": "N1b"},
+    {"id": "N1c", "label": "Stability", "kind": "definition", "parent": "N1", "topic_id": "T1.3",
+     "detail": "Equal keys keep their original order."},
+    {"id": "N2", "label": "Hashing", "kind": "topic", "parent": "N0", "topic_id": "T2"},
+    {"id": "N2a", "label": "Load factor", "kind": "formula", "parent": "N2", "latex": "\\alpha = n/m"},
+    {"id": "N2b", "label": "Chaining", "kind": "concept", "parent": "N2"}
+  ],
+  "relations": [
+    {"from": "N1a", "to": "N1b", "type": "contrasts_with", "label": "worst case"},
+    {"from": "N1a", "to": "N1c", "type": "example_of", "label": "is stable"},
+    {"from": "N1b", "to": "N1b1", "type": "depends_on"},
+    {"from": "N2b", "to": "N2a", "type": "depends_on", "label": "cost grows with"}
+  ]
+}

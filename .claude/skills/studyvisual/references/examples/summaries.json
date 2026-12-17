@@ -1,0 +1,49 @@
+{
+  "schema_version": "1.0",
+  "lang": "en",
+  "quick": [
+    {"id": "Q1", "topic_id": "T1.1", "heading": "Merge sort", "provenance": "source", "text": "Merge sort splits the array into two halves, sorts each half recursively and merges them. Its running time follows $T(n) = 2T(n/2) + n$, which gives $O(n \\log n)$ in every case.",
+     "citations": [{"source_id": "{{LEC}}", "page": 2, "quote": "Merge sort is a divide-and-conquer algorithm that splits the array into two halves"},
+                   {"source_id": "{{LEC}}", "page": 2, "quote": "Solving the recurrence gives O(n log n) time in every case."}]},
+    {"id": "Q2", "topic_id": "T1.2", "heading": "Quicksort", "provenance": "source", "text": "Quicksort partitions around a pivot. Its worst case is quadratic; its expected time on random input is $O(n \\log n)$.",
+     "citations": [{"source_id": "{{TXT}}", "page": 2, "quote": "Its expected running time on random input is O(n log n), which is why it is fast in practice."}]},
+    {"id": "Q3", "topic_id": "T1.3", "provenance": "source", "text": "A **stable** sort keeps records with equal keys in their original relative order. Merge sort is stable, quicksort is not.",
+     "citations": [{"source_id": "{{HND}}", "page": 2, "quote": "merge sort is stable, quicksort is not"}]},
+    {"id": "Q4", "topic_id": "T2", "provenance": "ai_explanation", "text": "Think of a hash table as a set of labelled drawers: the hash function tells you which drawer to open, so on average you look in only one drawer.", "citations": []}
+  ],
+  "exam_focused": [
+    {"id": "E1", "topic_id": "T1.1", "provenance": "source", "text": "Past exam questions asked you to trace merge sort step by step and to solve its recurrence with a recursion tree. Practise both by hand.",
+     "citations": [{"source_id": "{{EXM}}", "page": 1, "quote": "Solve the recurrence T(n) = 2T(n/2) + n using the recursion tree method."}]}
+  ],
+  "comprehensive": [
+    {"id": "CP1", "topic_id": "T1", "provenance": "source", "text": "Sorting is one of the most studied problems in computer science. This course covers merge sort and quicksort and compares their running time and stability.",
+     "citations": [{"source_id": "{{TXT}}", "page": 1, "quote": "Sorting is one of the most studied problems in computer science."}]}
+  ],
+  "chapters": [
+    {"id": "CH1", "title": "Lecture 3: Sorting algorithms", "topic_id": "T1", "blocks": [
+      {"id": "CH1B1", "provenance": "source", "text": "The partition step chooses a pivot and places smaller elements before it and larger elements after it.",
+       "citations": [{"source_id": "{{TXT}}", "page": 2, "quote": "The partition step chooses a pivot and places smaller elements before it and larger elements after it."}]}
+    ]}
+  ],
+  "definitions": [
+    {"id": "D1", "term": "Stable sorting algorithm", "term_original": "stable sorting algorithm", "topic_id": "T1.3", "provenance": "source",
+     "text": "A sorting algorithm that keeps records with equal keys in their original relative order.",
+     "citations": [{"source_id": "{{LEC}}", "page": 4, "quote": "A stable sorting algorithm keeps records with equal keys in their original relative order."}]},
+    {"id": "D2", "term": "Load factor", "topic_id": "T2", "provenance": "source", "text": "The number of stored keys divided by the number of buckets, $\\alpha = n/m$.",
+     "citations": [{"source_id": "{{PPT}}", "page": 2, "quote": "Load factor = n / m"}]}
+  ],
+  "comparisons": [
+    {"id": "CMP1", "title": "Merge sort vs quicksort", "topic_id": "T1", "provenance": "source",
+     "columns": ["", "Merge sort", "Quicksort"],
+     "rows": [{"label": "Worst case", "cells": ["$O(n \\log n)$", "quadratic"]}, {"label": "Stable", "cells": ["yes", "no"]}],
+     "citations": [{"source_id": "{{TXT}}", "page": 2, "quote": "worst-case running time is quadratic"}, {"source_id": "{{HND}}", "page": 2, "quote": "merge sort is stable, quicksort is not"}]}
+  ],
+  "examples": [
+    {"id": "EX1", "topic_id": "T2", "provenance": "source", "text": "With chaining, keys that collide are stored in a list in the same bucket.",
+     "citations": [{"source_id": "{{PPT}}", "page": 2, "quote": "Chaining stores colliding keys in a list"}]}
+  ],
+  "misconceptions": [
+    {"id": "M1", "topic_id": "T1.2", "wrong": "Quicksort is always faster than merge sort.", "right": "Quicksort is usually fast on random input, but its worst case is quadratic.",
+     "provenance": "source", "citations": [{"source_id": "{{TXT}}", "page": 2, "quote": "worst-case running time is quadratic in the number of elements"}]}
+  ]
+}

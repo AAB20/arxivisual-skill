@@ -1,0 +1,8 @@
+{
+  "schema_version": "1.0",
+  "checked_at": "2026-12-17T12:00:00+00:00",
+  "findings": [
+    {"artifact": "summaries", "item_id": "Q4", "severity": "info", "problem": "Analogy is an AI explanation and is labelled as such.", "action": "none"}
+  ],
+  "summary": "Answer keys re-derived; all MCQ and calculation answers agree with the cited passages."
+}

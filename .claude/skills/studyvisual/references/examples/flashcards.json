@@ -1,0 +1,18 @@
+{
+  "schema_version": "1.0",
+  "lang": "en",
+  "cards": [
+    {"id": "FC1", "format": "definition", "topic_id": "T1.3", "front": "What is a stable sorting algorithm?", "back": "One that keeps records with equal keys in their original relative order.",
+     "provenance": "source", "citations": [{"source_id": "{{LEC}}", "page": 4, "quote": "A stable sorting algorithm keeps records with equal keys in their original relative order."}]},
+    {"id": "FC2", "format": "formula", "topic_id": "T1.1", "front": "Merge sort recurrence", "back": "$T(n) = 2T(n/2) + n$, which solves to $O(n \\log n)$.",
+     "provenance": "source", "citations": [{"source_id": "{{LEC}}", "page": 2, "quote": "T(n) = 2T(n/2) + n"}]},
+    {"id": "FC3", "format": "qa", "topic_id": "T1.2", "front": "What is quicksort's worst-case running time?", "back": "Quadratic in the number of elements.",
+     "provenance": "source", "citations": [{"source_id": "{{TXT}}", "page": 2, "quote": "worst-case running time is quadratic"}]},
+    {"id": "FC4", "format": "term", "topic_id": "T2", "front": "Load factor", "back": "$\\alpha = n/m$: keys per bucket.",
+     "provenance": "source", "citations": [{"source_id": "{{PPT}}", "page": 2, "quote": "Load factor = n / m"}]},
+    {"id": "FC5", "format": "concept_example", "topic_id": "T2", "front": "Give an example of collision handling.", "back": "Chaining: colliding keys are stored in a list in the same bucket.",
+     "provenance": "source", "citations": [{"source_id": "{{PPT}}", "page": 2, "quote": "Chaining stores colliding keys in a list"}]},
+    {"id": "FC6", "format": "problem_solution", "topic_id": "T2", "front": "8 buckets, 20 keys: load factor?", "back": "$20/8 = 2.5$",
+     "provenance": "ai_explanation", "citations": []}
+  ]
+}

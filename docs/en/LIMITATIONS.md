@@ -1,0 +1,45 @@
+# Limitations (version 1.0)
+
+What is implemented and tested is described in the README. This page lists what is not, or only partly.
+
+## Not tested in the development environment
+- **OCR.** Implemented through PyMuPDF + Tesseract (`eng+ara+tur`), but Tesseract was not installed where the tests
+  ran, so OCR output quality and the OCR code path are untested. Without Tesseract, scanned pages are reported and
+  skipped.
+- **Local transcription** (faster-whisper / openai-whisper) is implemented but was not installed, so it is untested.
+  Subtitle files and subtitle tracks inside videos are tested.
+- **Formats without test files:** XPS, MOBI, CBZ, Keynote, Pages, Numbers, Visio, Publisher and WordPerfect go through
+  the same tested paths (PyMuPDF, or LibreOffice conversion), but no sample of those exact formats was tested.
+- **`.apkg` export.** Implemented with `genanki`, which was not installed; the Anki text import file is tested.
+- **Videos (mode `visual`).** Reuses the arXivisual pipeline; the Studyvisual hand-off (`visual/paper.json`,
+  candidates) is documented, but no video was rendered in the Studyvisual test run (Manim not installed for the
+  Python used). The legacy scripts' static parts are regression-tested.
+- **The agents' writing quality.** Tests use hand-written example artifacts; they prove the validator, build and
+  page work, not that every generated summary is good. That is what QA and the citation checks are for.
+- **Study page interactions** were checked by hand in a Chromium-based browser (tabs, practice grading of every
+  question type, timed exam, flashcard keyboard flow and FSRS states, search, theme, progress export, Arabic RTL
+  page). There is no automated browser test suite.
+
+## Known limitations
+- Classification is heuristic; low-confidence results are flagged for you to confirm.
+- DOCX has no fixed pages: citations point to text blocks ("¶ 3"), not printed pages.
+- Formulas in PDFs are plain text; LaTeX is written by the agents and checked for syntax, not for meaning.
+- Fuzzy quote matching accepts small differences (line breaks, OCR noise); it cannot prove the quote *supports* the
+  claim - the QA agent checks that.
+- Arabic and Sorani in PDF export and in the mind-map PNG depend on fonts/renderers (PNG skipped for Arabic script).
+- **Kurdish.** Sorani (`ckb`) and Kurmanji (`kmr`) are detected, matched, translated and tested (`tests/test_kurdish.py`).
+  Not covered: Kurdish OCR (Tesseract not installed here); Kurmanji written in Arabic script (Badini), which is
+  detected as Sorani or Arabic; videos, since the arXivisual steps speak only English, Arabic and Turkish. Some PDF
+  makers store the joined forms of ێ and ڵ with wrong Unicode values: text read from those PDFs is wrong and the
+  page gets a warning (PDFs exported by Word or LibreOffice read correctly). The PDF export of a Sorani pack looks
+  right, but text copied out of it can contain wrong letters for the same reason.
+- The limitation notes that `sv.py ingest` writes (e.g. "No past exam ...") are in English in every language.
+- Right-to-left text inside math is not supported (math is always left-to-right).
+- Progress is per browser; there is no sync service by design (export/import instead).
+- Very large courses (hundreds of pages) work, but agents must be split by chapter; the orchestrator does this.
+- `.7z`, `.rar`, `.msg`, `.djvu`, `.ps/.eps`, `.heic`, Kindle and `.chm` files are not read (the fix is reported).
+- LibreOffice conversion takes about 10 s per file; e-book page numbers are PyMuPDF's layout, not an e-reader's.
+- Without LibreOffice, `.odt`/`.odp`/`.rtf` are read as text without pages or layout, and the other office formats
+  are not read.
+- Spreadsheet formulas show their last saved values; dates appear as stored (often serial numbers).
+- E-mail attachments are listed but not read; save them as files.
