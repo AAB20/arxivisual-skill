@@ -33,7 +33,7 @@ py -3.12 -m venv .venv
 .venv\Scripts\python -m pip install pymupdf python-docx
 .venv\Scripts\python .claude\skills\studyvisual\scripts\sv.py doctor
 ```
-İsteğe bağlı: eski Office, Apple ve OpenDocument dosyaları için LibreOffice, `.apkg` için `genanki`, taranmış sayfalar için Türkçe ve Arapça dil verisiyle Tesseract, videolar için Manim ortamı. Ayrıntılar [kullanım kılavuzunda](docs/tr/GUIDE.md).
+İsteğe bağlı: eski Office, Apple ve OpenDocument dosyaları için LibreOffice, `.apkg` için `genanki`, taranmış sayfalar için Türkçe ve Arapça dil verisiyle Tesseract, açıklama videoları (`--mode visual`) için ffmpeg: `sv.py video` bunları çevrimdışı yapar, ekranda altyazı ve kaynak sayfalarıyla; bilgisayarın sesleriyle seslendirme `--narration system` ile; tam animasyon için Manim ortamı. Ayrıntılar [kullanım kılavuzunda](docs/tr/GUIDE.md).
 
 Bu klasörü Claude Code'da açın ve `/studyvisual` ardından dosyaları yazın. Çıktılar `output/<course-id>/` altına yazılır; `study.tr.html` dosyasını (ders dili Türkçe ise `study.html`) açın.
 

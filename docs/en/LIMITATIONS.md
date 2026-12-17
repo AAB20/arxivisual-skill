@@ -11,9 +11,13 @@ What is implemented and tested is described in the README. This page lists what 
 - **Formats without test files:** XPS, MOBI, CBZ, Keynote, Pages, Numbers, Visio, Publisher and WordPerfect go through
   the same tested paths (PyMuPDF, or LibreOffice conversion), but no sample of those exact formats was tested.
 - **`.apkg` export.** Implemented with `genanki`, which was not installed; the Anki text import file is tested.
-- **Videos (mode `visual`).** Reuses the arXivisual pipeline; the Studyvisual hand-off (`visual/paper.json`,
-  candidates) is documented, but no video was rendered in the Studyvisual test run (Manim not installed for the
-  Python used). The legacy scripts' static parts are regression-tested.
+- **Videos (mode `visual`).** The built-in maker (`sv.py video`) is tested end to end (`tests/test_video.py`):
+  English and Sorani videos are rendered, probed (H.264/AAC, 1920x1080), their captions checked, and a frame is
+  measured to confirm right-to-left layout. Narration was tested with the Windows offline voice (English); Edge
+  voices, macOS `say` and espeak-ng are implemented but untested here. The Manim engine was not run in the
+  Studyvisual test (Manim needs Python 3.10-3.13 and LaTeX, not installed); its scripts' static parts are tested.
+- **Built-in videos are slides, not animations.** `shape` items in a storyboard are skipped; math is shown as
+  readable text converted from LaTeX (fractions as a/b, powers as superscripts), not typeset.
 - **The agents' writing quality.** Tests use hand-written example artifacts; they prove the validator, build and
   page work, not that every generated summary is good. That is what QA and the citation checks are for.
 - **Study page interactions** were checked by hand in a Chromium-based browser (tabs, practice grading of every
@@ -29,7 +33,7 @@ What is implemented and tested is described in the README. This page lists what 
 - Arabic and Sorani in PDF export and in the mind-map PNG depend on fonts/renderers (PNG skipped for Arabic script).
 - **Kurdish.** Sorani (`ckb`) and Kurmanji (`kmr`) are detected, matched, translated and tested (`tests/test_kurdish.py`).
   Not covered: Kurdish OCR (Tesseract not installed here); Kurmanji written in Arabic script (Badini), which is
-  detected as Sorani or Arabic; videos, since the arXivisual steps speak only English, Arabic and Turkish. Some PDF
+  detected as Sorani or Arabic; spoken Kurdish narration, since no voice engine here has a Sorani voice (espeak-ng has Kurmanji): Kurdish videos are captioned, or narrated in English, Arabic or Turkish. Some PDF
   makers store the joined forms of ێ and ڵ with wrong Unicode values: text read from those PDFs is wrong and the
   page gets a warning (PDFs exported by Word or LibreOffice read correctly). The PDF export of a Sorani pack looks
   right, but text copied out of it can contain wrong letters for the same reason.

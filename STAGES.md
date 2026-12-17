@@ -18,5 +18,5 @@ was not.
 | 9 | Documentation (en/ar/tr), changelog, tests | done | this file, `README*.md`, `docs/` |
 
 ## Test run
-`python -m unittest discover -s tests` - 126 tests, all passing on Windows 11, Python 3.15 (PyMuPDF 1.28.2, LibreOffice, FFmpeg,
+`python -m unittest discover -s tests` - 138 tests, all passing on Windows 11, Python 3.15 (PyMuPDF 1.28.2, LibreOffice, FFmpeg,
 python-docx, jsonschema, Node for the FSRS parity test). Python 3.11 byte-compiles all scripts and tests.

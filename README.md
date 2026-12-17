@@ -20,6 +20,7 @@ is still here, unchanged: `/arxivisual <paper>` or `/studyvisual --paper <paper>
 /studyvisual lectures/ textbook_ch2.pdf midterm_2024.pdf --mode exam --lang ar
 /studyvisual week3_slides.pptx notes.docx --mode flashcards,mindmap --export anki,md --lang tr
 /studyvisual output/cs201 --mode revision --progress progress-cs201.json
+/studyvisual lectures/ --mode visual --narration system  # explainer videos with offline voices
 /studyvisual --paper 1706.03762 --lang ar        # the original arXivisual video pipeline
 ```
 
@@ -35,6 +36,7 @@ is still here, unchanged: `/arxivisual <paper>` or `/studyvisual --paper <paper>
 | **Flashcards** | 6 formats, deduplicated, FSRS-4.5 scheduling in the page (new / learning / scheduled / due / difficult / mastered); CSV and Anki export. |
 | **Formula & code sheet** | LaTeX (rendered with KaTeX), variables, use cases; damaged formulas are flagged, never guessed. |
 | **Analytics** | Accuracy per topic, weak topics (only after 3+ attempts), flashcard state, recommendations; never claims mastery. |
+| **Explainer videos** | Short cited videos for the hardest topics (`--mode visual`), made offline by `sv.py video` with ffmpeg: one slide per idea, math as readable text, captions, the source pages on screen; in all five languages (Arabic and Sorani right-to-left). Silent with captions by default; narration with your computer's own voices, or Microsoft Edge voices if you allow it. With Manim installed, English/Arabic/Turkish videos can be fully animated instead. |
 | **Study page** | One offline `study.html`: search, light/dark, language switch, source viewer links, planner, progress export/import. |
 
 ## How it works
@@ -102,7 +104,7 @@ narration) are used only if you configure them yourself.
 ```bash
 python -m unittest discover -s tests -v
 ```
-126 tests on synthetic fixtures (English/Arabic/Turkish PDFs, Sorani and Kurmanji documents, a DOCX handout, a PPTX, a past exam, about 30 other file formats, a conflicting
+138 tests on synthetic fixtures (English/Arabic/Turkish PDFs, Sorani and Kurmanji documents, a DOCX handout, a PPTX, a past exam, about 30 other file formats, a conflicting
 definition, a scanned page, a damaged PDF, formulas and code): extraction, classification, citations, validation
 (including 15 deliberately broken artifacts), study-page payload, RTL build, exports, FSRS (Python vs the page's
 JavaScript), analytics, schemas, and the legacy arXivisual scripts. See [docs/en/LIMITATIONS.md](docs/en/LIMITATIONS.md)

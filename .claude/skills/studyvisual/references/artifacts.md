@@ -74,6 +74,23 @@ formula, concept_example, problem_solution`. One fact per card: a front that ask
 `{schema_version, checked_at?, findings: [{artifact, item_id, severity (info|warn|error), problem, action?,
 exclude?}], summary?}`. `exclude: true` removes the item from the study page and exports.
 
+## Video storyboard (`<lang>/plans/<n>.json`, written by sv-visual-explainer)
+```json
+{"n": 1, "topic_id": "t-quicksort", "concept_name": "Quicksort", "title": "Quicksort in one minute",
+ "lang": "en", "narration_lang": "en", "learning_goal": "...", "visualization_type": "process",
+ "citations": [{"source_id": "src-9e2ea7a5", "page": 1, "quote": "The average running time of quicksort is O(n log n)."}],
+ "beats": [{"order": 1, "purpose": "title", "narration": "10-28 spoken words in narration_lang.",
+            "on_screen": [{"kind": "text", "content": "Quicksort"}, {"kind": "math", "content": "O(n \\log n)"},
+                          {"kind": "shape", "content": "English drawing note, Manim only"}],
+            "duration_seconds": 6}]}
+```
+Same shape as the arXivisual plan, plus `topic_id` and `citations`. `sv.py video` renders each plan to
+`<lang>/videos/scene_<n>.mp4` with captions in `scene_<n>.vtt`: one slide per beat, `text` and `math` items
+appearing in order (math shown as readable text, no LaTeX needed), the narration as a caption bar, and the cited
+sources on the last slide. A plan with no beats, an empty narration or a citation whose quote is not on its page is
+refused; a plan without citations or with an unknown `topic_id` gets a warning. Existing videos (for example Manim
+renders) are kept unless `--overwrite`. The study page lists videos under "Videos" with the caption track.
+
 ## Validation outcome
 `sv.py validate` writes `qa/validation-report.json`. Per artifact: `valid`, `partial` (some items excluded),
 `invalid` (top-level problem, nothing used) or `missing`. Item-level errors exclude only that item.

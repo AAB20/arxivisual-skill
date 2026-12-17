@@ -56,8 +56,13 @@ def _videos(course: Course, lang: str) -> list[dict]:
     for mp4 in sorted(vdir.glob("*.mp4")) if vdir.exists() else []:
         m = re.search(r"(\d+)$", mp4.stem)
         plan = load_json(course.root / lang / "plans" / f"{m.group(1)}.json", default={}) if m else {}
-        out.append({"src": f"{lang}/videos/{mp4.name}", "title": plan.get("title") or plan.get("concept_name") or mp4.stem,
-                    "topic_id": plan.get("topic_id") or plan.get("section_id")})
+        v = {"src": f"{lang}/videos/{mp4.name}", "title": plan.get("title") or plan.get("concept_name") or mp4.stem,
+             "topic_id": plan.get("topic_id") or plan.get("section_id")}
+        vtt = mp4.with_suffix(".vtt")
+        if vtt.exists():   # inlined: browsers refuse <track> files on file:// pages
+            v["captions"] = vtt.read_text(encoding="utf-8")[:200_000]
+            v["captions_lang"] = plan.get("narration_lang") or plan.get("lang") or lang
+        out.append(v)
     return out
 
 

@@ -11,6 +11,11 @@
   real page numbers; video subtitle tracks through FFmpeg; optional local transcription (faster-whisper);
   ZIP/TAR archives unpacked safely; wrong or missing extensions detected from the content; classification into six source types with confidence, reasons and user overrides; source priorities;
   incremental re-ingest with stable source ids.
+- Explainer videos without Manim: `sv.py video` turns cited storyboards (`<lang>/plans/<n>.json`) into 1080p MP4s
+  with ffmpeg and PyMuPDF, in English, Arabic, Turkish, Sorani and Kurmanji; captions burned in and as WebVTT
+  (shown as a caption track in the study page); narration off by default, offline system voices, or Edge voices
+  with the user's consent; plans whose quotes are not on the cited page are refused. `sv-visual-explainer` now
+  writes the storyboards itself; the Manim engine can render the same plans.
 - Cross-source analysis: key terms, definitions, candidate conflicts, duplicates, formulas (damaged ones flagged),
   code snippets with indentation, coverage gaps.
 - Verified citations (`source_id`, page, quote) with exact, normalised and order-aware fuzzy matching; page

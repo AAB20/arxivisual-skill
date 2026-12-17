@@ -7,6 +7,7 @@
     sv.py show       <course> <source_id> <page>
     sv.py validate   <course> [--lang L]
     sv.py build      <course> [--lang L] [--export html,md,csv,anki,mindmap,pdf]
+    sv.py video      <course> [--lang L] [--tts none|system|edge] [--voice V] [--only 1,2] [--overwrite] [--no-burn]
     sv.py export     <course> --format anki|csv|html|md|pdf|mindmap [--lang L]
     sv.py analytics  <course> --progress progress.json [--lang L]
     sv.py modes      --mode full,exam
@@ -94,6 +95,16 @@ def cmd_build(a):
     out(build(Path(a.course), a.lang, export))
 
 
+def cmd_video(a):
+    from svlib.evidence import Course
+    from svlib.video import make_videos
+    lang = a.lang or Course(Path(a.course)).manifest.get("lang", "en")
+    only = [int(x) for x in a.only.split(",") if x.strip()] if a.only else None
+    res = make_videos(Path(a.course), lang, tts=a.tts, voice=a.voice, only=only, overwrite=a.overwrite,
+                      burn_captions=not a.no_burn)
+    out(res, 0 if res.get("ok") else 1)
+
+
 def cmd_export(a):
     from svlib.reader import build
     fmt = {"anki": ["anki"], "csv": ["csv"], "html": ["html", "mindmap"], "md": ["md"], "pdf": ["pdf"],
@@ -164,9 +175,16 @@ def cmd_doctor(a):
     chk("arxivisual skill next to studyvisual (visual mode, --paper)",
         (Path(__file__).resolve().parents[2] / "arxivisual" / "scripts" / "doctor.py").exists(),
         "copy .claude/skills/arxivisual next to studyvisual", False)
-    chk("python module manim (visual mode only; Python 3.10-3.13)", importlib.util.find_spec("manim") is not None,
+    chk("ffmpeg: built-in video maker (sv.py video) and subtitle tracks inside videos", shutil.which("ffmpeg"),
+        "winget install Gyan.FFmpeg (macOS: brew install ffmpeg; Linux: apt install ffmpeg)", False)
+    from svlib.video import edge_available, system_voice
+    voices = {lg: system_voice(lg) for lg in ("en", "ar", "tr", "kmr")}
+    chk("offline narration voices (sv.py video --tts system): " + ", ".join(f"{k}={v or 'none'}" for k, v in voices.items()),
+        any(voices.values()), "Windows: Settings > Time & language > Speech > add voices; or install espeak-ng. "
+        "Without a voice, videos are captioned only", False)
+    chk("python module edge_tts (sv.py video --tts edge, online, asks first)", edge_available(), "pip install edge-tts", False)
+    chk("python module manim (Manim videos only; Python 3.10-3.13)", importlib.util.find_spec("manim") is not None,
         "pip install -r requirements.txt in a Python 3.10-3.13 environment", False)
-    chk("ffmpeg: subtitle tracks inside videos, and visual mode", shutil.which("ffmpeg"), "winget install Gyan.FFmpeg", False)
     chk("node (only for the FSRS JavaScript parity test)", shutil.which("node"), "install Node.js", False)
     ready = all(c["ok"] for c in checks if c["required"])
     out({"ready": ready, "version": __version__, "checks": checks,
@@ -224,6 +242,18 @@ def main() -> None:
     p.add_argument("--lang", choices=["en", "ar", "tr", "ckb", "kmr"])
     p.add_argument("--export", help="comma list of html,md,csv,anki,mindmap,pdf")
     p.set_defaults(fn=cmd_build)
+
+    p = sub.add_parser("video", help="make MP4 explainer videos from storyboard plans (<lang>/plans/<n>.json)")
+    p.add_argument("course")
+    p.add_argument("--lang", choices=["en", "ar", "tr", "ckb", "kmr"])
+    p.add_argument("--tts", default="none", choices=["none", "system", "edge"],
+                   help="narration: none = captions only (offline, default); system = this computer's offline voices; "
+                        "edge = Microsoft Edge online voices (sends the narration text to Microsoft)")
+    p.add_argument("--voice", help="voice to use: an Edge voice name (en-US-AvaNeural) or sapi:NAME / say:NAME / espeak:CODE")
+    p.add_argument("--only", help="comma list of plan numbers")
+    p.add_argument("--overwrite", action="store_true", help="replace existing videos (including Manim renders)")
+    p.add_argument("--no-burn", action="store_true", help="do not draw captions on the video (a .vtt file is still written)")
+    p.set_defaults(fn=cmd_video)
 
     p = sub.add_parser("export", help="one export format")
     p.add_argument("course")

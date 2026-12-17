@@ -1,7 +1,7 @@
 ---
 name: studyvisual
-description: Turn a student's course material (lecture PDFs and slides, professor notes, textbook chapters, references, past exams, scanned pages) into a cited, offline study pack in English, Arabic (RTL), Turkish or Kurdish (Sorani RTL, Kurmanji) - summaries, concept explanations, mind maps, practice tests with answer keys, spaced-repetition flashcards, a formula sheet, learning analytics and an interactive study page. Use when the user gives course files and wants to study, revise, prepare for an exam, get summaries/flashcards/quizzes/mind maps, compare lecture vs textbook, or says things like "/studyvisual lectures/ --mode exam", "make flashcards from these slides", "لخص هذه المحاضرات واعمل اختبار", "bu ders notlarından sınav soruları hazırla". For a single arXiv paper or research PDF to be explained with videos, `/studyvisual --paper ...` hands over to the arxivisual skill.
-argument-hint: <files-or-folders...> [--course NAME] [--lang en|ar|tr|ckb|kmr] [--mode quick|full|exam|flashcards|recall|mindmap|visual|revision|summary] [--export html,md,csv,anki,pdf,mindmap] [--as FILE=TYPE] [--priority TYPE=N] [--progress progress.json] [--paper <arxiv-id|pdf>]
+description: Turn a student's course material (lecture PDFs and slides, professor notes, textbook chapters, references, past exams, scanned pages) into a cited, offline study pack in English, Arabic (RTL), Turkish or Kurdish (Sorani RTL, Kurmanji) - summaries, concept explanations, mind maps, practice tests with answer keys, spaced-repetition flashcards, a formula sheet, learning analytics and an interactive study page. Use when the user gives course files and wants to study, revise, prepare for an exam, get summaries/flashcards/quizzes/mind maps, compare lecture vs textbook, get narrated explainer videos of course topics, or says things like "/studyvisual lectures/ --mode exam", "make flashcards from these slides", "لخص هذه المحاضرات واعمل اختبار", "bu ders notlarından sınav soruları hazırla". For a single arXiv paper or research PDF to be explained with videos, `/studyvisual --paper ...` hands over to the arxivisual skill.
+argument-hint: <files-or-folders...> [--course NAME] [--lang en|ar|tr|ckb|kmr] [--mode quick|full|exam|flashcards|recall|mindmap|visual|revision|summary] [--export html,md,csv,anki,pdf,mindmap] [--narration none|system|edge] [--as FILE=TYPE] [--priority TYPE=N] [--progress progress.json] [--paper <arxiv-id|pdf>]
 ---
 
 # Studyvisual 1.0
@@ -32,8 +32,10 @@ there is one. Every `sv.py` command prints JSON; read it.
   "Kurdish", ask which dialect (Sorani or Kurmanji). Original technical
   terms are always kept next to translations.
 - `--mode` one or more, comma separated (default `full`): `quick`, `full`, `exam`, `flashcards`, `recall`
-  (active recall), `mindmap`, `visual` (adds Manim videos), `revision` (needs `--progress`), `summary`.
+  (active recall), `mindmap`, `visual` (adds explainer videos), `revision` (needs `--progress`), `summary`.
 - `--export` extra files: `html` (always), `md`, `csv`, `anki`, `mindmap`, `pdf`.
+- `--narration` for videos: `none` (default, captions only), `system` (offline voices), `edge` (online; ask first).
+  Asking for videos ("make a video", "فيديو", "video", "ڤیدیۆ", "vîdyo") means mode `visual`.
 - `--as FILE=TYPE` override a classification; `--priority TYPE=N` override source priority (1 = most authority).
 - `--progress FILE` a `progress-*.json` exported from the study page (for analytics and `revision`).
 - `--paper X` legacy route: run the **arxivisual** skill with X and the remaining flags, and stop here.
@@ -68,7 +70,7 @@ Track the steps in your task list and tell the user briefly what is happening.
 
 ### 0. Plan and preflight
 - `$SV modes --mode <modes>` → the steps, agents and parallel waves for the requested modes. Follow it.
-- `$SV doctor` → shows which optional tools exist (OCR, python-docx, genanki, ffmpeg/manim for videos).
+- `$SV doctor` → shows which optional tools exist (OCR, python-docx, genanki, ffmpeg and offline voices for videos, Manim).
   Mention missing optional tools only when they matter for this run.
 
 ### 1. Ingest (script; agent `sv-source-ingestion` reviews)
@@ -100,13 +102,30 @@ Launch these **in parallel** in one message, each with `$C`, the lang, and the s
 - `sv-mindmap` → `mindmaps/mindmap.json`
 - `sv-assessment` → `assessments/question-bank.json`
 - `sv-flashcard` → `flashcards/flashcards.json`
-- `sv-visual-explainer` (mode `visual` only; the arxivisual video steps speak only `en`, `ar` and `tr`: for a
-  `ckb`/`kmr` course ask the user which of those three the videos should use, default `en`, and say so) → `visual/paper.json` + `visual/candidates.json`. Then run the
-  arxivisual video steps yourself with `$LD = $C/<lang>` and that `paper.json` (see the arxivisual skill, steps 4-7):
-  `arxiv-viz-planner` per candidate → `$LD/plans/<n>.json`; `arxiv-manim-generator` → `$LD/scenes/scene_<n>.py`;
-  `python <arxivisual>/scripts/validate_scene.py` and `render.py` (needs Manim, ffmpeg, a TTS voice; check with
-  `python <arxivisual>/scripts/doctor.py`); `extract_frames.py` + `arxiv-visual-qa`. Videos in `$LD/videos/` appear
-  under their topic in the study page. If Manim is not installed, say so and skip videos; everything else still works.
+- `sv-visual-explainer` (mode `visual`, or whenever the user asks for videos) → storyboard plans
+  `$C/<lang>/plans/<n>.json` (any of the five languages, each with cited source quotes) + `visual/paper.json` and
+  `visual/candidates.json`. Then make the videos (see "Videos" below).
+
+#### Videos
+Two engines render the same plans into `$C/<lang>/videos/scene_<n>.mp4`; the study page shows them under "Videos".
+- **Built-in (default)**: `$SV video $C --lang <lang> [--tts none|system|edge]`. Needs only ffmpeg and PyMuPDF,
+  works offline in all five languages (Arabic and Sorani right-to-left): one slide per beat, items appearing in order,
+  math as readable text, the narration as a caption bar plus a `.vtt` caption file, cited sources on the last slide.
+  Narration (`--tts`):
+  - `none` (default): silent video with captions; nothing leaves the computer.
+  - `system`: this computer's offline voices (`$SV doctor` lists them per language).
+  - `edge`: Microsoft Edge online voices for en/ar/tr. This sends the narration text to Microsoft: ask the user
+    first and use it only with their yes.
+  No engine has a Sorani voice (espeak-ng has Kurmanji), so Kurdish videos are usually captioned: say so. For
+  spoken narration in another language, set the plans' `narration_lang` to `en`, `ar` or `tr` (captions follow it).
+- **Manim (richer animation, optional)**: only if the user wants it, `lang` is `en`, `ar` or `tr`, the arxivisual
+  skill is next to this one and `python <arxivisual>/scripts/doctor.py --lang <lang>` is ready (Python 3.10-3.13,
+  Manim, LaTeX). Per plan: `arxiv-manim-generator` → `$C/<lang>/scenes/scene_<n>.py`, `validate_scene.py`,
+  `render.py $C/<lang>/scenes/scene_<n>.py --lang <lang>` (writes `$C/<lang>/videos/scene_<n>.mp4`), `extract_frames.py` + `arxiv-visual-qa` (arxivisual skill,
+  steps 5-7). If a Manim render fails twice, make that one with `$SV video $C --lang <lang> --only <n>`.
+After rendering, look at one frame per video (`ffmpeg -ss 5 -i <mp4> -frames:v 1 frame.png`, then read the image):
+check the text is readable and Arabic-script letters are joined. `sv.py video` keeps existing videos; pass
+`--overwrite` to remake them after fixing a plan.
 
 For a language other than the course `lang`, files are named `<name>.<lang>.json` (e.g. `summaries.ar.json`). To add
 a language to an existing pack, launch `sv-localization` with the target language: it translates each artifact,

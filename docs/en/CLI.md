@@ -17,14 +17,16 @@ failure. The skill runs these for you; you can also run them directly.
 | `modes [--mode quick,exam,...]` | Steps, agents and parallel waves for the given modes. |
 | `status COURSE` | Manifest summary, limitations, validation state, built files. |
 | `schemas [--write]` | List artifact schemas; `--write` regenerates `schemas/*.schema.json`. |
+| `video COURSE [--lang L] [--tts none\|system\|edge] [--voice V] [--only 1,2] [--overwrite] [--no-burn]` | Make MP4 videos (with `.vtt` captions) from the storyboards in `<lang>/plans/`. Offline; `--tts edge` sends the narration text to Microsoft. Existing videos are kept unless `--overwrite`. |
 | `doctor` | Python and optional tools (python-docx, genanki, Tesseract, Node, Manim, FFmpeg). |
 
 ## Skill arguments (`/studyvisual`)
 | Flag | Values | Default |
 |---|---|---|
-| `--lang` | `en`, `ar`, `tr` | the language you write in |
+| `--lang` | `en`, `ar`, `tr`, `ckb`, `kmr` | the language you write in |
 | `--mode` | `quick`, `full`, `exam`, `flashcards`, `recall`, `mindmap`, `visual`, `revision`, `summary` (comma separated, combinable) | `full` |
 | `--export` | `html`, `md`, `csv`, `anki`, `pdf`, `mindmap` | `html,md,csv,anki,mindmap` |
+| `--narration` | `none` (captions only), `system` (offline voices), `edge` (online, asks first) | `none` |
 | `--course` | course id / folder name | from the title |
 | `--as FILE=TYPE` | `LECTURE`, `PROFESSOR_NOTES`, `TEXTBOOK`, `ACADEMIC_REFERENCE`, `PAST_EXAM`, `SUPPLEMENTARY_MATERIAL` | automatic |
 | `--priority TYPE=N` | 1 (most authority) … 9 | see source policy |
