@@ -1,9 +1,9 @@
-# Studyvisual 1.0 for Claude Code: English · العربية · Türkçe
+# Studyvisual 1.0 for Claude Code: English · العربية · Türkçe · کوردی · Kurdî
 
 Studyvisual turns your course material (lecture slides and PDFs, professor notes, textbook chapters, references,
 past exams) into a **cited, offline study pack**: summaries, explanations at three levels, mind maps, practice tests
 with answer keys, spaced-repetition flashcards, a formula sheet, learning analytics, and one interactive study page.
-It works in **English, Arabic (right-to-left) and Turkish**, and runs inside [Claude Code](https://claude.com/claude-code)
+It works in **English, Arabic (right-to-left), Turkish and Kurdish** (Sorani `ckb`, right-to-left; Kurmanji `kmr`), and runs inside [Claude Code](https://claude.com/claude-code)
 as a skill with nine subagents. Claude does the writing; Python scripts do extraction, checking and building. No
 extra LLM API key, database or cloud service is needed.
 
@@ -13,7 +13,7 @@ each quoted passage against the cited page before anything reaches the study pag
 Studyvisual grew out of [arXivisual](docs/ARXIVISUAL.md) (narrated Manim videos for research papers). That pipeline
 is still here, unchanged: `/arxivisual <paper>` or `/studyvisual --paper <paper>`.
 
-[العربية](README.ar.md) · [Türkçe](README.tr.md)
+[العربية](README.ar.md) · [Türkçe](README.tr.md) · [کوردی (سۆرانی)](README.ckb.md) · [Kurdî (Kurmancî)](README.kmr.md)
 
 ```
 /studyvisual "D:/courses/CS201/" --lang en
@@ -30,7 +30,7 @@ is still here, unchanged: `/arxivisual <paper>` or `/studyvisual --paper <paper>
 | **Cross-source analysis** | Shared terms, coverage, duplicates, formulas, code, gaps (taught but not in the textbook, textbook-only). Conflicting definitions are shown **side by side with both citations**, never merged. |
 | **Summaries** | Quick review, comprehensive, exam-focused (from past exams you gave, never predictions), per chapter, definitions, comparisons, examples, misconceptions. |
 | **Explanations** | Beginner / intermediate / advanced for the hard concepts, with steps and examples; original terms kept. |
-| **Mind map** | Interactive (collapsible) in the page, plus SVG, PNG (not for Arabic), Mermaid; RTL layout for Arabic. |
+| **Mind map** | Interactive (collapsible) in the page, plus SVG, PNG (not for Arabic script), Mermaid; RTL layout for Arabic and Sorani. |
 | **Practice tests** | 10 question types, 4 difficulty levels, learning objectives, explanations, citations; practice mode with instant feedback or timed exam mode; separate answer key. |
 | **Flashcards** | 6 formats, deduplicated, FSRS-4.5 scheduling in the page (new / learning / scheduled / due / difficult / mastered); CSV and Anki export. |
 | **Formula & code sheet** | LaTeX (rendered with KaTeX), variables, use cases; damaged formulas are flagged, never guessed. |
@@ -79,7 +79,7 @@ python3 -m venv .venv && .venv/bin/pip install pymupdf python-docx
 .venv/bin/python .claude/skills/studyvisual/scripts/sv.py doctor
 ```
 Optional: LibreOffice (legacy and Apple/OpenDocument office files), `genanki` (Anki `.apkg`), Tesseract with
-`eng+ara+tur` data (scanned pages), FFmpeg or `faster-whisper` (lecture recordings), and for videos the full
+`eng+ara+tur` data, plus `ckb`/`kmr` for Kurdish (scanned pages), FFmpeg or `faster-whisper` (lecture recordings), and for videos the full
 `requirements.txt` plus FFmpeg and LaTeX ([docs/en/INSTALL.md](docs/en/INSTALL.md)).
 
 Open this folder in Claude Code and run `/studyvisual <files>`. To use it in other projects, copy
@@ -102,7 +102,7 @@ narration) are used only if you configure them yourself.
 ```bash
 python -m unittest discover -s tests -v
 ```
-115 tests on synthetic fixtures (English/Arabic/Turkish PDFs, a DOCX handout, a PPTX, a past exam, about 30 other file formats, a conflicting
+126 tests on synthetic fixtures (English/Arabic/Turkish PDFs, Sorani and Kurmanji documents, a DOCX handout, a PPTX, a past exam, about 30 other file formats, a conflicting
 definition, a scanned page, a damaged PDF, formulas and code): extraction, classification, citations, validation
 (including 15 deliberately broken artifacts), study-page payload, RTL build, exports, FSRS (Python vs the page's
 JavaScript), analytics, schemas, and the legacy arXivisual scripts. See [docs/en/LIMITATIONS.md](docs/en/LIMITATIONS.md)
@@ -116,6 +116,7 @@ English: [install](docs/en/INSTALL.md) · [CLI](docs/en/CLI.md) · [workflows](d
 
 العربية: [README.ar.md](README.ar.md) · [دليل الاستخدام](docs/ar/GUIDE.md)
 Türkçe: [README.tr.md](README.tr.md) · [Kullanım kılavuzu](docs/tr/GUIDE.md)
+کوردی (سۆرانی): [README.ckb.md](README.ckb.md) · Kurdî (Kurmancî): [README.kmr.md](README.kmr.md)
 
 ## License
 Apache License 2.0, see [LICENSE](LICENSE). Study material is AI-generated from your sources and can contain

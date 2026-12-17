@@ -5,7 +5,7 @@ failure. The skill runs these for you; you can also run them directly.
 
 | Command | What it does |
 |---|---|
-| `ingest COURSE INPUT... [--title T] [--course-id ID] [--lang en\|ar\|tr] [--as FILE=TYPE]... [--priority TYPE=N]... [--ocr auto\|off] [--copy-sources]` | Extract and classify files (folders are searched recursively). Incremental: unchanged files keep their ids; `--as` overrides are remembered. Unsupported files are listed with a reason. |
+| `ingest COURSE INPUT... [--title T] [--course-id ID] [--lang en\|ar\|tr\|ckb\|kmr] [--as FILE=TYPE]... [--priority TYPE=N]... [--ocr auto\|off] [--copy-sources]` | Extract and classify files (folders are searched recursively). Incremental: unchanged files keep their ids; `--as` overrides are remembered. Unsupported files are listed with a reason. |
 | `reclassify COURSE --as FILE=TYPE ... [--priority TYPE=N ...]` | Change source types or priorities without re-reading files. |
 | `analyze COURSE` | Cross-source analysis → `analysis/source-comparison.json`. |
 | `search COURSE "query" [--k 8] [--type LECTURE]` | BM25 search over page passages; returns source, page, label and text. |

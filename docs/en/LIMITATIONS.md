@@ -26,7 +26,14 @@ What is implemented and tested is described in the README. This page lists what 
 - Formulas in PDFs are plain text; LaTeX is written by the agents and checked for syntax, not for meaning.
 - Fuzzy quote matching accepts small differences (line breaks, OCR noise); it cannot prove the quote *supports* the
   claim - the QA agent checks that.
-- Arabic in PDF export and in the mind-map PNG depends on fonts/renderers (PNG skipped for Arabic).
+- Arabic and Sorani in PDF export and in the mind-map PNG depend on fonts/renderers (PNG skipped for Arabic script).
+- **Kurdish.** Sorani (`ckb`) and Kurmanji (`kmr`) are detected, matched, translated and tested (`tests/test_kurdish.py`).
+  Not covered: Kurdish OCR (Tesseract not installed here); Kurmanji written in Arabic script (Badini), which is
+  detected as Sorani or Arabic; videos, since the arXivisual steps speak only English, Arabic and Turkish. Some PDF
+  makers store the joined forms of ێ and ڵ with wrong Unicode values: text read from those PDFs is wrong and the
+  page gets a warning (PDFs exported by Word or LibreOffice read correctly). The PDF export of a Sorani pack looks
+  right, but text copied out of it can contain wrong letters for the same reason.
+- The limitation notes that `sv.py ingest` writes (e.g. "No past exam ...") are in English in every language.
 - Right-to-left text inside math is not supported (math is always left-to-right).
 - Progress is per browser; there is no sync service by design (export/import instead).
 - Very large courses (hundreds of pages) work, but agents must be split by chapter; the orchestrator does this.

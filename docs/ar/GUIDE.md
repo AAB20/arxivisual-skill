@@ -24,11 +24,11 @@ py -3.12 -m venv .venv
 
 ## 2. الاستخدام داخل Claude Code
 ```
-/studyvisual <ملفات أو مجلدات> [--lang ar|en|tr] [--mode ...] [--export ...]
+/studyvisual <ملفات أو مجلدات> [--lang ar|en|tr|ckb|kmr] [--mode ...] [--export ...]
 ```
 | الخيار | القيم |
 |---|---|
-| ‎`--lang`‎ | ‎`ar`‎ أو ‎`en`‎ أو ‎`tr`‎ |
+| ‎`--lang`‎ | ‎`ar`‎ أو ‎`en`‎ أو ‎`tr`‎ أو ‎`ckb`‎ (الكردية السورانية) أو ‎`kmr`‎ (الكردية الكرمانجية) |
 | ‎`--mode`‎ | ‎`quick`‎ (مراجعة سريعة)، ‎`full`‎ (الكل عدا الفيديو)، ‎`exam`‎ (تحضير للامتحان)، ‎`flashcards`‎، ‎`recall`‎ (بطاقات وأسئلة)، ‎`mindmap`‎، ‎`visual`‎ (فيديوهات)، ‎`revision`‎ (مراجعة المواضيع الضعيفة)، ‎`summary`‎. يمكن الجمع بينها بفاصلة. |
 | ‎`--export`‎ | ‎`html`‎، ‎`md`‎، ‎`csv`‎، ‎`anki`‎، ‎`pdf`‎، ‎`mindmap`‎ |
 | ‎`--as`‎ | تحديد نوع ملف يدويًا: ‎`"midterm.pdf=PAST_EXAM"`‎ |

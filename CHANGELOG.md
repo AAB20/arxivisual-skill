@@ -16,18 +16,22 @@
 - Verified citations (`source_id`, page, quote) with exact, normalised and order-aware fuzzy matching; page
   suggestions when a quote is on another page; provenance labels (source / AI explanation / inference).
 - JSON Schemas (version 1.0) for 13 files, with a built-in validator and per-artifact rules (answer formats,
-  exam-pattern origin needs a past exam, no exam predictions in en/ar/tr, damaged formulas without LaTeX, duplicate
+  exam-pattern origin needs a past exam, no exam predictions in en/ar/tr/ckb/kmr, damaged formulas without LaTeX, duplicate
   flashcards, mind-map cycles).
 - Study artifacts: topic map with judged conflicts, summaries, three-level explanations, formula & code sheet, mind
   map, question bank (10 types, practice exams), flashcards, QA report, learning analytics.
-- Offline `study.html` in English, Arabic (RTL) and Turkish: search, light/dark, practice and timed exam modes,
+- Offline `study.html` in English, Arabic (RTL), Turkish and Kurdish (Sorani RTL, Kurmanji): search, light/dark, practice and timed exam modes,
   FSRS-4.5 flashcards, revision planner, analytics, source links, progress export/import/reset.
 - Exports: Markdown, answer key, CSV (UTF-8 BOM), Anki text import, `.apkg` (with genanki), PDF, SVG/PNG/Mermaid
   mind maps.
 - Nine agents: `sv-source-ingestion`, `sv-source-reconciliation`, `sv-academic-summarizer`, `sv-mindmap`,
   `sv-assessment`, `sv-flashcard`, `sv-visual-explainer`, `sv-localization`, `sv-quality-assurance`.
 - Modes: quick, full, exam, flashcards, recall, mindmap, visual, revision, summary.
-- 115 unit/integration tests with synthetic en/ar/tr fixtures; documentation in English, Arabic and Turkish.
+- Kurdish: Sorani (`ckb`) and Kurmanji (`kmr`) language detection, Arabic/Kurdish letter-variant matching, interface
+  translations, Kurdish OCR data when installed, and a warning for PDFs whose Kurdish letters are mis-encoded.
+- Claude Code plugin packaging (`.claude-plugin/plugin.json`, `marketplace.json`).
+- 126 unit/integration tests with synthetic en/ar/tr/ckb/kmr fixtures; documentation in English, Arabic and Turkish,
+  READMEs in Sorani and Kurmanji.
 
 ### Fixed
 - PDF pages with a short real text (title slides) were reported as empty; only blank pages are now.

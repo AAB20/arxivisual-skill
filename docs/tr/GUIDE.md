@@ -22,11 +22,11 @@ py -3.12 -m venv .venv
 
 ## 2. Claude Code içinde kullanım
 ```
-/studyvisual <dosyalar veya klasörler> [--lang tr|en|ar] [--mode ...] [--export ...]
+/studyvisual <dosyalar veya klasörler> [--lang tr|en|ar|ckb|kmr] [--mode ...] [--export ...]
 ```
 | Seçenek | Değerler |
 |---|---|
-| `--lang` | `tr`, `en`, `ar` |
+| `--lang` | `tr`, `en`, `ar`, `ckb` (Sorani Kürtçesi), `kmr` (Kurmanci Kürtçesi) |
 | `--mode` | `quick` (hızlı tekrar), `full` (video hariç hepsi), `exam` (sınava hazırlık), `flashcards`, `recall` (kart + soru), `mindmap`, `visual` (videolar), `revision` (zayıf konular), `summary`. Virgülle birleştirilebilir. |
 | `--export` | `html`, `md`, `csv`, `anki`, `pdf`, `mindmap` |
 | `--as` | dosya türünü elle belirleme: `"vize.pdf=PAST_EXAM"` |

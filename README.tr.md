@@ -1,9 +1,9 @@
 # Claude Code için Studyvisual 1.0
 
-[English](README.md) · [العربية](README.ar.md)
+[English](README.md) · [العربية](README.ar.md) · [کوردی](README.ckb.md) · [Kurdî](README.kmr.md)
 
 **Studyvisual**, ders materyallerinizi (ders slaytları ve PDF'leri, hocanın notları, ders kitabı bölümleri, kaynaklar, geçmiş sınavlar) **kaynak gösterilmiş, çevrimdışı çalışan bir çalışma paketine** dönüştürür: özetler, üç seviyeli açıklamalar, zihin haritaları, cevap anahtarlı deneme sınavları, aralıklı tekrarlı bilgi kartları, formül sayfası, öğrenme analizi ve tek bir etkileşimli çalışma sayfası.
-Türkçe, İngilizce ve Arapça (sağdan sola) destekler. [Claude Code](https://claude.com/claude-code) içinde bir beceri (skill) ve dokuz alt ajan olarak çalışır; ek API anahtarı, veritabanı veya bulut hizmeti gerekmez.
+Türkçe, İngilizce, Arapça (sağdan sola) ve Kürtçe (Sorani ve Kurmanci) destekler. [Claude Code](https://claude.com/claude-code) içinde bir beceri (skill) ve dokuz alt ajan olarak çalışır; ek API anahtarı, veritabanı veya bulut hizmeti gerekmez.
 
 **Her bilgi, verdiğiniz bir dosyanın bir sayfasına dayanır** ya da «YZ açıklaması» olarak işaretlenir. Doğrulayıcı, her alıntıyı belirtilen sayfada arar; bulamadığını çalışma sayfasından çıkarır.
 

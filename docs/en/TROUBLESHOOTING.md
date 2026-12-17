@@ -17,6 +17,8 @@
 | Artifact `invalid` | JSON syntax or top-level schema error | the message gives the line/column; JSON needs `\\` for LaTeX backslashes |
 | Formulas show as `$...$` | offline, KaTeX could not load | normal offline fallback; connect once or read the LaTeX |
 | Arabic file names look reversed in a chip | old build | rebuild; chips isolate names with `<bdi>` |
+| Page warning "some letters could not be decoded" (Kurdish/Persian PDF) | the PDF maker stored letters such as ێ ڵ with wrong codes | give the original DOCX, or re-export the PDF from Word or LibreOffice |
+| A Kurmanji file is detected as Turkish, or Badini Kurdish as Sorani | too few distinctive letters | rebuild with `--lang kmr`; the page language follows `--lang`, not detection |
 | No `mindmap.png` for Arabic | PyMuPDF's SVG renderer cannot shape Arabic | use `mindmap.svg` or `mindmap.html` (browser shapes it) |
 | No `flashcards.apkg` | `genanki` not installed | `pip install genanki`, or import `flashcards-anki.txt` |
 | Progress lost | browser storage cleared, or another browser/profile | export progress regularly; import it on the new browser |

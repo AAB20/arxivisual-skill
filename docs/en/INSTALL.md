@@ -7,7 +7,7 @@
 | `pymupdf` | PDF extraction, PNG/PDF export (required) | `sv.py doctor` |
 | `python-docx` (optional) | better DOCX extraction (tables); a built-in reader works without it | `sv.py doctor` |
 | `genanki` (optional) | `flashcards.apkg`; otherwise an Anki text import file is written | `sv.py doctor` |
-| Tesseract + `eng`, `ara`, `tur` data (optional) | OCR of scanned PDFs and images | `sv.py doctor` |
+| Tesseract + `eng`, `ara`, `tur` data, and `ckb`/`kmr` for Kurdish (optional) | OCR of scanned PDFs and images | `sv.py doctor` |
 | LibreOffice (optional) | .doc, .rtf, .ppt, .xls, .odt/.odp with pages, Keynote, Pages, Numbers, Visio, Publisher, WordPerfect | `sv.py doctor` |
 | FFmpeg (optional) | subtitle tracks inside videos | `sv.py doctor` |
 | `faster-whisper` (optional) | local transcription of audio/video without subtitles (downloads a speech model on first use) | `sv.py doctor` |
@@ -41,6 +41,8 @@ install folder.
 - Windows: install Tesseract (e.g. the UB Mannheim build), tick Arabic and Turkish language data, and make sure
   `tesseract` is on `PATH` (or set `TESSDATA_PREFIX` to the `tessdata` folder).
 - macOS: `brew install tesseract tesseract-lang`. Debian/Ubuntu: `apt install tesseract-ocr tesseract-ocr-ara tesseract-ocr-tur`.
+For Kurdish, add `ckb.traineddata` (Sorani) and/or `kmr.traineddata` (Kurmanji) from the Tesseract `tessdata`
+repository to the `tessdata` folder; Studyvisual uses every one of `eng ara tur ckb kmr` that is installed.
 Without Tesseract, scanned pages are reported as "needs OCR" and are not used as evidence.
 
 ## Use in Claude Code
