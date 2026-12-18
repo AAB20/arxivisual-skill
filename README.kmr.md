@@ -33,7 +33,7 @@ py -3.12 -m pip install pymupdf python-docx
 Bijarte: LibreOffice ji bo pelên kevn ên Office, û Tesseract bi daneyên ziman ên `kmr` ji bo rûpelên şehkirî. Encam di `output/<course-id>/` de tên tomarkirin; `study.html` veke.
 
 ## Sînor
-- Vîdyoyên ravekirinê (`--mode visual`) bi kurdî jî tên çêkirin (`sv.py video`, ffmpeg divê), bi binnivîs; dengê kurmancî tenê bi espeak-ng heye (`--narration system`). Vîdyoyên Manim tenê bi îngilîzî, erebî û tirkî ne.
+- Vîdyoyên ravekirinê (`--mode visual`) bi kurdî jî tên çêkirin (`sv.py video`, ffmpeg divê), bi binnivîs; dengê kurmancî tenê bi espeak-ng heye (`--narration system`). Motora Manim niha di nav skill de ye û bi her pênc zimanan dixebite (bi binnivîs, dengê kurdî tune ye). Herwiha vîdyo rasterast ji kurte, kart, pirs, formul û nexşeya hişî tên çêkirin (`sv.py video --from all`).
 - Dema ku kurmancî bi tîpên erebî hatibe nivîsandin, Studyvisual wê wek soranî an erebî dibîne; tîpên latînî (Hawar) bi kar bîne.
 
 ## Nepenîtî

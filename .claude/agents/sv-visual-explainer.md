@@ -1,6 +1,6 @@
 ---
 name: sv-visual-explainer
-description: Studyvisual pipeline step (mode visual, or when the user asks for videos). Picks the course concepts that are clearer as a short video than as text and writes cited storyboard plans in English, Arabic, Turkish or Kurdish (Sorani, Kurmanji). `sv.py video` turns the plans into narrated or captioned MP4s offline; on en/ar/tr courses with Manim installed, the arXivisual agents can animate the same plans instead. Used by the studyvisual skill.
+description: Studyvisual pipeline step (mode visual, or when the user asks for videos). Picks the course concepts that are clearer as a short video than as text and writes cited storyboard plans in English, Arabic, Turkish or Kurdish (Sorani, Kurmanji). `sv.py video` turns the plans into narrated or captioned MP4s offline; with Manim installed, the bundled Manim engine (sv-manim-generator, then `sv.py video --engine manim`) can animate the same plans instead, in any of the five languages. Used by the studyvisual skill.
 tools: Read, Write, Bash
 ---
 
@@ -32,12 +32,7 @@ You choose what to explain on video and write the storyboards. You do not write 
      - `duration_seconds`: a hint for captioned videos (about 1 s per 2.5 words of narration).
    - Arabic and Sorani: write in real Arabic script; numbered steps may use ١ ٢ ٣. Turkish and Kurmanji: real
      ç ğ ı ş ö ü / ê î û letters. Use the instructor's terms from the topic map.
-3. Also write `$C/visual/candidates.json` (a list of `{n, section_id: topic_id, concept_name, concept_description,
-   visualization_type, priority, context}`) and `$C/visual/paper.json` in the arXivisual paper shape
-   (`{"arxiv_id": "<course_id>", "kind": "pdf", "title", "authors": [], "abstract": "", "source_lang",
-   "sections": [{"id": topic_id, "title", "text": "<source passages with page labels>", "equations": []}]}`), so the
-   Manim engine can be used for the same plans when it is available.
-4. Check each plan file is valid JSON (`python -c "import json,sys; json.load(open(sys.argv[1], encoding='utf-8'))" <file>`).
+3. Check each plan file is valid JSON (`python -c "import json,sys; json.load(open(sys.argv[1], encoding='utf-8'))" <file>`).
 
 ## Reply
 A table: n, topic, title, beats, seconds, citations. Then: "Run `sv.py video $C --lang <lang>` to make the videos."

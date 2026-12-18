@@ -32,7 +32,7 @@ there is one. Every `sv.py` command prints JSON; read it.
   "Kurdish", ask which dialect (Sorani or Kurmanji). Original technical
   terms are always kept next to translations.
 - `--mode` one or more, comma separated (default `full`): `quick`, `full`, `exam`, `flashcards`, `recall`
-  (active recall), `mindmap`, `visual` (adds explainer videos), `revision` (needs `--progress`), `summary`.
+  (active recall), `mindmap`, `visual` (adds explainer videos: storyboards plus videos from the study material), `revision` (needs `--progress`), `summary`.
 - `--export` extra files: `html` (always), `md`, `csv`, `anki`, `mindmap`, `pdf`.
 - `--narration` for videos: `none` (default, captions only), `system` (offline voices), `edge` (online; ask first).
   Asking for videos ("make a video", "فيديو", "video", "ڤیدیۆ", "vîdyo") means mode `visual`.
@@ -103,26 +103,36 @@ Launch these **in parallel** in one message, each with `$C`, the lang, and the s
 - `sv-assessment` → `assessments/question-bank.json`
 - `sv-flashcard` → `flashcards/flashcards.json`
 - `sv-visual-explainer` (mode `visual`, or whenever the user asks for videos) → storyboard plans
-  `$C/<lang>/plans/<n>.json` (any of the five languages, each with cited source quotes) + `visual/paper.json` and
-  `visual/candidates.json`. Then make the videos (see "Videos" below).
+  `$C/<lang>/plans/<n>.json` (any of the five languages, each with cited source quotes). Then make the videos (see "Videos" below); mode `visual` also runs `--from all`.
 
 #### Videos
-Two engines render the same plans into `$C/<lang>/videos/scene_<n>.mp4`; the study page shows them under "Videos".
-- **Built-in (default)**: `$SV video $C --lang <lang> [--tts none|system|edge]`. Needs only ffmpeg and PyMuPDF,
-  works offline in all five languages (Arabic and Sorani right-to-left): one slide per beat, items appearing in order,
-  math as readable text, the narration as a caption bar plus a `.vtt` caption file, cited sources on the last slide.
-  Narration (`--tts`):
+Videos land in `$C/<lang>/videos/`; the study page shows them under "Videos" with their captions.
+- **From the study material (no storyboard needed)**: `$SV video $C --lang <lang> --from all` (or a comma list of
+  `summaries,explanations,formulas,flashcards,questions,mindmap`). Makes `summaries-quick.mp4`, one video per chapter,
+  definitions, misconceptions, one per explained concept (beginner → advanced), the formula sheet and code, flashcards
+  read front then back, practice quizzes (question, then answer and explanation) and the mind map by topic. Uses
+  only items that passed validation and QA, cites their sources on the last slide, and saves each generated plan to
+  `$C/<lang>/plans/auto/<name>.json`. `--limit N` caps videos per kind. Run it after `$SV build` succeeds.
+- **From storyboards (built-in slides, default engine)**: `$SV video $C --lang <lang> [--tts none|system|edge]`
+  renders `$C/<lang>/plans/<n>.json` to `scene_<n>.mp4`. Needs only ffmpeg and PyMuPDF, works offline in all five
+  languages (Arabic and Sorani right-to-left): one slide per beat, items appearing in order, math as readable text,
+  the narration as a caption bar plus a `.vtt` caption file, cited sources on the last slide.
+- Narration (`--tts`, both engines):
   - `none` (default): silent video with captions; nothing leaves the computer.
   - `system`: this computer's offline voices (`$SV doctor` lists them per language).
   - `edge`: Microsoft Edge online voices for en/ar/tr. This sends the narration text to Microsoft: ask the user
     first and use it only with their yes.
   No engine has a Sorani voice (espeak-ng has Kurmanji), so Kurdish videos are usually captioned: say so. For
   spoken narration in another language, set the plans' `narration_lang` to `en`, `ar` or `tr` (captions follow it).
-- **Manim (richer animation, optional)**: only if the user wants it, `lang` is `en`, `ar` or `tr`, the arxivisual
-  skill is next to this one and `python <arxivisual>/scripts/doctor.py --lang <lang>` is ready (Python 3.10-3.13,
-  Manim, LaTeX). Per plan: `arxiv-manim-generator` → `$C/<lang>/scenes/scene_<n>.py`, `validate_scene.py`,
-  `render.py $C/<lang>/scenes/scene_<n>.py --lang <lang>` (writes `$C/<lang>/videos/scene_<n>.mp4`), `extract_frames.py` + `arxiv-visual-qa` (arxivisual skill,
-  steps 5-7). If a Manim render fails twice, make that one with `$SV video $C --lang <lang> --only <n>`.
+- **Manim (richer animation, optional, bundled)**: the arXivisual Manim engine is included in `scripts/manim/` and
+  works in all five languages. Use it only if the user wants animation and
+  `python <skill>/scripts/manim/doctor.py --lang <lang>` is ready (Python 3.10-3.13 with `manim` and
+  `manim-voiceover`, LaTeX). Per plan: `sv-manim-generator` → `$C/<lang>/scenes/scene_<n>.py` (it validates with
+  `scripts/manim/validate_scene.py`); then `$SV video $C --lang <lang> --engine manim [--python <manim python>]
+  [--tts ...]` validates and renders every scene to `scene_<n>.mp4` with a `.vtt` from the voiceover subtitles.
+  Check each video with `python <skill>/scripts/manim/extract_frames.py <mp4> --count 4` and `sv-visual-qa`; send
+  `major` issues back to `sv-manim-generator` (at most two rounds). If a scene still fails, make that one with the
+  slides engine: `$SV video $C --lang <lang> --only <n>`.
 After rendering, look at one frame per video (`ffmpeg -ss 5 -i <mp4> -frames:v 1 frame.png`, then read the image):
 check the text is readable and Arabic-script letters are joined. `sv.py video` keeps existing videos; pass
 `--overwrite` to remake them after fixing a plan.

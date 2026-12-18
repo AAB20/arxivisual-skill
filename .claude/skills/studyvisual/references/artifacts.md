@@ -91,6 +91,14 @@ sources on the last slide. A plan with no beats, an empty narration or a citatio
 refused; a plan without citations or with an unknown `topic_id` gets a warning. Existing videos (for example Manim
 renders) are kept unless `--overwrite`. The study page lists videos under "Videos" with the caption track.
 
+`sv.py video --from <kinds>` writes plans of the same shape itself, one per video, to `<lang>/plans/auto/<name>.json`
+(extra keys: `artifact`, `item_ids`), built only from items that passed validation. Names: `summaries-quick`,
+`summaries-chapter-<id>`, `summaries-definitions`, `summaries-misconceptions`, `summaries-comparisons`,
+`explanations-<concept id>`, `formulas`, `formulas-code`, `flashcards`, `questions-<k>`, `mindmap-overview`,
+`mindmap-<node id>` (a `-<k>` suffix when a list needs several videos). Beats may also hold `{"kind": "code"}` items,
+drawn in monospace. Manim scenes for a plan go in `<lang>/scenes/scene_<n>.py`; `sv.py video --engine manim`
+renders them to `scene_<n>.mp4`.
+
 ## Validation outcome
 `sv.py validate` writes `qa/validation-report.json`. Per artifact: `valid`, `partial` (some items excluded),
 `invalid` (top-level problem, nothing used) or `missing`. Item-level errors exclude only that item.

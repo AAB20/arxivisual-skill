@@ -165,8 +165,8 @@ def check_plan(plan, course: Course | None, topic_ids: set[str] | None) -> tuple
             errors.append(f"beat {k}: on_screen must be a list")
             continue
         for it in items:
-            if not isinstance(it, dict) or it.get("kind") not in ("text", "math", "shape") or not isinstance(it.get("content"), str):
-                errors.append(f"beat {k}: on_screen items are {{kind: text|math|shape, content: string}}")
+            if not isinstance(it, dict) or it.get("kind") not in ("text", "math", "shape", "code") or not isinstance(it.get("content"), str):
+                errors.append(f"beat {k}: on_screen items are {{kind: text|math|shape|code, content: string}}")
                 break
     if not isinstance(plan.get("title"), str) or not plan["title"].strip():
         errors.append("plan has no title")
@@ -196,6 +196,7 @@ p.math{font-size:32px;color:#fde68a;font-family:serif;text-align:center}
 p.cap{font-size:21px;color:#f1f5f9;margin:0}
 p.head{font-size:17px;color:#94a3b8;margin:0}
 p.src{font-size:15px;color:#94a3b8;margin:0}
+pre{font-size:19px;color:#bbf7d0;font-family:monospace;margin:0 0 14px 0;white-space:pre-wrap}
 """
 
 
@@ -203,6 +204,10 @@ def _para(text: str, cls: str, lang: str) -> str:
     rtl = lang in RTL_LANGS
     # MuPDF flips text-align inside dir="rtl" (left renders on the right), so "left" here means start-aligned.
     return f'<p class="{cls}" dir="{"rtl" if rtl else "ltr"}" lang="{lang}" style="text-align:left">{html.escape(text)}</p>'
+
+
+def _code(text: str) -> str:
+    return f'<pre dir="ltr">{html.escape(text)}</pre>'
 
 
 def _math(text: str) -> str:
@@ -223,6 +228,8 @@ def render_slide(out_png: Path, plan: dict, beat_no: int, beat_total: int, items
     for it in items:
         if it["kind"] == "math":
             body.append(_math(latex_to_text(it["content"])))
+        elif it["kind"] == "code":
+            body.append(_code(it["content"]))
         elif it["kind"] == "text":
             lead = beat_no == 1 and it is texts[0]
             body.append(_para(it["content"], "lead" if lead else "text", lang))
@@ -414,7 +421,7 @@ def render_plan(plan: dict, out_mp4: Path, lang: str, voice: str | None, burn_ca
             narration = beat["narration"].strip()
             audio = speak(voice, narration, tmp, f"b{b_i}") if voice else None
             dur = (media_seconds(audio) + 0.6) if audio else silent_seconds(beat)
-            shown = [it for it in beat.get("on_screen", []) if it.get("kind") in ("text", "math")]
+            shown = [it for it in beat.get("on_screen", []) if it.get("kind") in ("text", "math", "code")]
             steps = max(1, len(shown)) if b_i > 1 else 1
             frames = []
             for k in range(1, steps + 1):
@@ -455,14 +462,34 @@ def render_plan(plan: dict, out_mp4: Path, lang: str, voice: str | None, burn_ca
 
 # ----------------------------------------------------------------------------- course entry point
 
-def make_videos(course_dir: Path, lang: str, tts: str = "none", voice: str | None = None, only: list[int] | None = None,
-                overwrite: bool = False, burn_captions: bool = True) -> dict:
+def tools_missing() -> str | None:
     if not shutil.which("ffmpeg"):
-        return {"ok": False, "error": "ffmpeg is not installed (Windows: winget install Gyan.FFmpeg; macOS: brew install ffmpeg)"}
+        return "ffmpeg is not installed (Windows: winget install Gyan.FFmpeg; macOS: brew install ffmpeg)"
     try:
         import pymupdf  # noqa: F401
     except Exception:
-        return {"ok": False, "error": "PyMuPDF is not installed (pip install pymupdf)"}
+        return "PyMuPDF is not installed (pip install pymupdf)"
+    return None
+
+
+def source_labels(course: Course, citations: list[dict], n: int = 3) -> list[str]:
+    """'lecture3.pdf · Page 2', 'slides.pptx · Slide 4', 'talk.mp3 · 00:01:20' for the closing slide."""
+    out = []
+    for c in citations or []:
+        sid = c.get("source_id")
+        fn = course.sources.get(sid, {}).get("filename", sid)
+        u = course.unit(sid, c.get("page")) if isinstance(c.get("page"), int) else None
+        label = f"{fn} · {u['label'] if u else c.get('page')}"
+        if label not in out:
+            out.append(label)
+    return out[:n]
+
+
+def make_videos(course_dir: Path, lang: str, tts: str = "none", voice: str | None = None, only: list[int] | None = None,
+                overwrite: bool = False, burn_captions: bool = True) -> dict:
+    missing = tools_missing()
+    if missing:
+        return {"ok": False, "error": missing}
     course = Course(course_dir)
     pdir = course.root / lang / "plans"
     plans = sorted(pdir.glob("*.json"), key=lambda p: int(p.stem) if p.stem.isdigit() else 10**9) if pdir.exists() else []
@@ -509,14 +536,8 @@ def make_videos(course_dir: Path, lang: str, tts: str = "none", voice: str | Non
         v, why = voices[(tts, nlang)]
         if tts != "none" and not v:
             entry["warnings"].append(f"{why}: captions only")
-        srcs = []
-        for c in plan.get("citations") or []:
-            fn = course.sources.get(c.get("source_id"), {}).get("filename", c.get("source_id"))
-            label = f"{fn} · {c.get('page')}"
-            if label not in srcs:
-                srcs.append(label)
         try:
-            info = render_plan(plan, out, lang, v, burn_captions, srcs[:3] or None)
+            info = render_plan(plan, out, lang, v, burn_captions, source_labels(course, plan.get("citations")) or None)
         except Exception as e:
             entry.update(status="error", errors=[str(e)])
             results.append(entry)
@@ -528,4 +549,5 @@ def make_videos(course_dir: Path, lang: str, tts: str = "none", voice: str | Non
             "made": sum(r["status"] == "made" for r in results), "failed": failed}
 
 
-__all__ = ["latex_to_text", "check_plan", "render_plan", "make_videos", "pick_voice", "system_voice", "LANGS"]
+__all__ = ["latex_to_text", "check_plan", "render_plan", "make_videos", "pick_voice", "system_voice", "speak",
+           "source_labels", "tools_missing", "LANGS"]

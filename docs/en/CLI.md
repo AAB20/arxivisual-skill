@@ -18,6 +18,8 @@ failure. The skill runs these for you; you can also run them directly.
 | `status COURSE` | Manifest summary, limitations, validation state, built files. |
 | `schemas [--write]` | List artifact schemas; `--write` regenerates `schemas/*.schema.json`. |
 | `video COURSE [--lang L] [--tts none\|system\|edge] [--voice V] [--only 1,2] [--overwrite] [--no-burn]` | Make MP4 videos (with `.vtt` captions) from the storyboards in `<lang>/plans/`. Offline; `--tts edge` sends the narration text to Microsoft. Existing videos are kept unless `--overwrite`. |
+| `video COURSE --from all\|summaries,explanations,formulas,flashcards,questions,mindmap [--limit N]` | Make videos straight from the validated study material, no storyboard needed; plans are saved to `<lang>/plans/auto/`. |
+| `video COURSE --engine manim [--python PATH] [--quality l\|m\|h]` | Validate and render `<lang>/scenes/scene_<n>.py` with the bundled Manim engine (Python 3.10-3.13 with manim and manim-voiceover, LaTeX); `--tts none` makes it silent with captions. |
 | `doctor` | Python and optional tools (python-docx, genanki, Tesseract, Node, Manim, FFmpeg). |
 
 ## Skill arguments (`/studyvisual`)
@@ -42,6 +44,6 @@ failure. The skill runs these for you; you can also run them directly.
 | `flashcards` | flashcards |
 | `recall` | flashcards + questions (active recall) |
 | `mindmap` | mind map |
-| `visual` | mind map + Manim videos for selected topics |
+| `visual` | mind map + explainer videos: storyboards for selected topics and videos from the study material (Manim optional) |
 | `revision` | analytics from `--progress`, then questions and flashcards for weak topics |
 | `summary` | all summaries + formula sheet |

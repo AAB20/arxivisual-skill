@@ -16,6 +16,16 @@
   (shown as a caption track in the study page); narration off by default, offline system voices, or Edge voices
   with the user's consent; plans whose quotes are not on the cited page are refused. `sv-visual-explainer` now
   writes the storyboards itself; the Manim engine can render the same plans.
+- Videos from every study artifact: `sv.py video --from all` (or `summaries,explanations,formulas,flashcards,
+  questions,mindmap`) builds cited plans straight from the validated material (QA-excluded items left out), saves
+  them to `<lang>/plans/auto/`, and renders quick reviews, chapters, definitions, misconceptions, concept levels,
+  the formula sheet and code (monospace slides), flashcards, quizzes (question then answer) and the mind map.
+  The sources slide now shows each unit's label (page, slide, sheet, timestamp).
+- The arXivisual Manim engine is bundled in `studyvisual/scripts/manim` (runtime, render, validator, frame
+  extractor, TTS services) with new `sv-manim-generator` and `sv-visual-qa` agents, so videos no longer need the
+  arxivisual skill. It now supports Sorani (RTL) and Kurmanji, offline narration (system voices) and silent
+  captioned tracks, falls back offline when an online engine has no voice for the language, and writes `.vtt`
+  subtitles. Run it with `sv.py video --engine manim`.
 - Cross-source analysis: key terms, definitions, candidate conflicts, duplicates, formulas (damaged ones flagged),
   code snippets with indentation, coverage gaps.
 - Verified citations (`source_id`, page, quote) with exact, normalised and order-aware fuzzy matching; page

@@ -53,11 +53,18 @@ def load_artifacts(course: Course, lang: str, validation: dict) -> tuple[dict, i
 def _videos(course: Course, lang: str) -> list[dict]:
     vdir = course.root / lang / "videos"
     out = []
-    for mp4 in sorted(vdir.glob("*.mp4")) if vdir.exists() else []:
+    auto = course.root / lang / "plans" / "auto"
+    # storyboard / Manim videos (scene_<n>) first, then the ones made from study material (plans/auto/<name>.json)
+    for mp4 in sorted(vdir.glob("*.mp4"), key=lambda p: ((auto / f"{p.stem}.json").exists(), p.name)) if vdir.exists() else []:
         m = re.search(r"(\d+)$", mp4.stem)
-        plan = load_json(course.root / lang / "plans" / f"{m.group(1)}.json", default={}) if m else {}
+        if (auto / f"{mp4.stem}.json").exists():
+            plan = load_json(auto / f"{mp4.stem}.json", default={})
+        else:
+            plan = load_json(course.root / lang / "plans" / f"{m.group(1)}.json", default={}) if m else {}
         v = {"src": f"{lang}/videos/{mp4.name}", "title": plan.get("title") or plan.get("concept_name") or mp4.stem,
              "topic_id": plan.get("topic_id") or plan.get("section_id")}
+        if plan.get("artifact"):
+            v["from"] = plan["artifact"]
         vtt = mp4.with_suffix(".vtt")
         if vtt.exists():   # inlined: browsers refuse <track> files on file:// pages
             v["captions"] = vtt.read_text(encoding="utf-8")[:200_000]
