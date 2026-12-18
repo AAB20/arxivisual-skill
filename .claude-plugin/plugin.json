@@ -1,7 +1,7 @@
 {
   "name": "studyvisual",
   "version": "1.0.0",
-  "description": "Turn course material (PDF, Word, PowerPoint, Excel, e-books, code, subtitles, archives and more) into a cited, offline study pack in English, Arabic, Turkish or Kurdish: summaries, explanations, mind maps, practice tests, FSRS flashcards, formula sheet and an interactive study page. Includes the arXivisual skill for narrated Manim paper explainers.",
+  "description": "Turn course material (PDF, Word, PowerPoint, Excel, e-books, code, subtitles, archives and more) into a cited, offline study pack in English, Arabic, Turkish or Kurdish: summaries, explanations, mind maps, practice tests, FSRS flashcards, formula sheet and an interactive study page. Works with Claude Code, Codex, Gemini CLI, Copilot, Cursor, Windsurf and OpenCode (see install.py). Includes the arXivisual skill for narrated Manim paper explainers.",
   "author": {
     "name": "AAB20",
     "url": "https://github.com/AAB20"
@@ -35,10 +35,12 @@
     "./.claude/agents/sv-assessment.md",
     "./.claude/agents/sv-flashcard.md",
     "./.claude/agents/sv-localization.md",
+    "./.claude/agents/sv-manim-generator.md",
     "./.claude/agents/sv-mindmap.md",
     "./.claude/agents/sv-quality-assurance.md",
     "./.claude/agents/sv-source-ingestion.md",
     "./.claude/agents/sv-source-reconciliation.md",
-    "./.claude/agents/sv-visual-explainer.md"
+    "./.claude/agents/sv-visual-explainer.md",
+    "./.claude/agents/sv-visual-qa.md"
   ]
 }

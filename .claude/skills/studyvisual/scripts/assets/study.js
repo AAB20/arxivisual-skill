@@ -338,7 +338,10 @@
     });
     if (D.videos && D.videos.length) {
       html += "<h2>" + esc(t("videos")) + "</h2>" + D.videos.map(function (v) {
-        return '<figure class="viz"><video controls preload="metadata" src="' + esc(v.src) + '"></video><figcaption>▶ ' + esc(v.title) +
+        return '<figure class="viz"><video controls preload="metadata" src="' + esc(v.src) + '">' +
+          (v.captions ? '<track kind="captions" srclang="' + esc(v.captions_lang || "") + '" label="' + esc(v.captions_lang || "") +
+            '" src="' + URL.createObjectURL(new Blob([v.captions], {type: "text/vtt"})) + '">' : "") +
+          '</video><figcaption>▶ ' + esc(v.title) +
           (v.topic_id ? " · " + esc(topicTitle(v.topic_id)) : "") + "</figcaption></figure>";
       }).join("");
     }

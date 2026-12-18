@@ -22,7 +22,7 @@ AGENTS = {
     "ingest": "sv-source-ingestion", "reconcile": "sv-source-reconciliation", "glossary": "sv-localization",
     "topic-map": "sv-source-reconciliation", "summaries": "sv-academic-summarizer", "explanations": "sv-academic-summarizer",
     "formulas": "sv-academic-summarizer", "mindmap": "sv-mindmap", "questions": "sv-assessment",
-    "flashcards": "sv-flashcard", "videos": "sv-visual-explainer + arxiv-viz-planner/arxiv-manim-generator/arxiv-visual-qa",
+    "flashcards": "sv-flashcard", "videos": "sv-visual-explainer, then sv.py video (--from all for the study material; --engine manim with sv-manim-generator)",
     "qa": "sv-quality-assurance",
 }
 WAVES = [["ingest"], ["analyze"], ["reconcile", "topic-map"], ["glossary", "analytics"],

@@ -4,12 +4,17 @@ description: Turn an arXiv paper, or any uploaded research PDF (paper, thesis, d
 argument-hint: <arxiv-id-or-url | file.pdf | pdf-url> [--id NAME] [--lang ar|tr|en] [--max-videos N] [--sections S2,S3] [--narration ar|tr|en] [--voice NAME] [--tts edge|gemini] [--quality l|m|h]
 ---
 
-# arXivisual (Claude Code edition)
+# arXivisual
 
 You orchestrate a multi-agent pipeline: fetch paper → pick concepts → plan → write Manim → validate → render → visual QA → localize → build reader page.
-Claude does all the reasoning through the subagents below; no external LLM API key is used.
+The AI agent running this skill does all the reasoning (through the subagents below when it has them); no external LLM API key is used.
 When this skill comes from the `studyvisual` plugin, the agents are listed as `studyvisual:arxiv-...`; use
 whichever form the available agent list shows.
+
+No agents (an AI tool without subagents, such as Gemini CLI, Copilot, Cursor or Windsurf, the skill uploaded on its own,
+or no `arxiv-*` entries in the agent list): do each agent step yourself, one after another, following that agent's
+instructions in `references/agents/<agent>.md` (e.g. `references/agents/arxiv-viz-planner.md`). Where this file says
+to send errors back to the same agent, fix the file yourself instead.
 
 `$SKILL` below means this skill's base directory (shown when the skill loads, e.g. `.claude/skills/arxivisual`).
 `$OUT` means `output/<id>` (the arXiv id, or the folder name fetch_paper prints for a PDF) in the current working directory, and `$LD` means `$OUT/<lang>`.

@@ -32,8 +32,16 @@ py -3.12 -m pip install pymupdf python-docx
 ```
 Bijarte: LibreOffice ji bo pelên kevn ên Office, û Tesseract bi daneyên ziman ên `kmr` ji bo rûpelên şehkirî. Encam di `output/<course-id>/` de tên tomarkirin; `study.html` veke.
 
+## Sazkirin ji bo amûrên din ên zekaya çêkirî
+Jêhatî bi formata vekirî ya Agent Skills e, loma bi Claude Code, OpenAI Codex, Gemini CLI, GitHub Copilot, Cursor, Windsurf û OpenCode re dixebite. Depoyê klon bike û sazkerê bixebitîne:
+```
+python install.py --list
+python install.py --platform codex,gemini,copilot,cursor,windsurf,opencode
+```
+Di Codex û OpenCode de ajanên alîkar jî têne sazkirin; di amûrên din de jêhatî her gavê bi xwe dike, bi heman kontrol û çavkaniyan. Tenê di Claude Code û OpenCode de hatiye ceribandin. Hûrgilî: [README.md](README.md).
+
 ## Sînor
-- Vîdyoyên arXivisual tenê bi îngilîzî, erebî û tirkî tên çêkirin.
+- Vîdyoyên ravekirinê (`--mode visual`) bi kurdî jî tên çêkirin (`sv.py video`, ffmpeg divê), bi binnivîs; dengê kurmancî tenê bi espeak-ng heye (`--narration system`). Motora Manim niha di nav skill de ye û bi her pênc zimanan dixebite (bi binnivîs, dengê kurdî tune ye). Herwiha vîdyo rasterast ji kurte, kart, pirs, formul û nexşeya hişî tên çêkirin (`sv.py video --from all`).
 - Dema ku kurmancî bi tîpên erebî hatibe nivîsandin, Studyvisual wê wek soranî an erebî dibîne; tîpên latînî (Hawar) bi kar bîne.
 
 ## Nepenîtî

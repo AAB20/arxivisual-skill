@@ -7,6 +7,9 @@
     sv.py show       <course> <source_id> <page>
     sv.py validate   <course> [--lang L]
     sv.py build      <course> [--lang L] [--export html,md,csv,anki,mindmap,pdf]
+    sv.py video      <course> [--lang L] [--tts none|system|edge] [--voice V] [--only 1,2] [--overwrite] [--no-burn]
+                     [--from all|summaries,explanations,formulas,flashcards,questions,mindmap] [--limit N]
+                     [--engine slides|manim] [--python PATH] [--quality l|m|h]
     sv.py export     <course> --format anki|csv|html|md|pdf|mindmap [--lang L]
     sv.py analytics  <course> --progress progress.json [--lang L]
     sv.py modes      --mode full,exam
@@ -94,6 +97,36 @@ def cmd_build(a):
     out(build(Path(a.course), a.lang, export))
 
 
+def cmd_video(a):
+    from svlib.evidence import Course
+    from svlib.video import make_videos
+    lang = a.lang or Course(Path(a.course)).manifest.get("lang", "en")
+    if a.from_ and a.engine == "manim":
+        out({"ok": False, "error": "--from makes slide videos; Manim scenes come from storyboards (drop --engine manim)"}, 1)
+        return
+    if a.from_:
+        from svlib.videogen import KINDS, make_artifact_videos
+        kinds = list(KINDS) if a.from_ == "all" else [k.strip() for k in a.from_.split(",") if k.strip()]
+        bad = [k for k in kinds if k not in KINDS]
+        if bad:
+            out({"ok": False, "error": f"unknown --from {', '.join(bad)}; use all or {', '.join(KINDS)}"}, 1)
+            return
+        res = make_artifact_videos(Path(a.course), lang, kinds, tts=a.tts, voice=a.voice, overwrite=a.overwrite,
+                                   burn_captions=not a.no_burn, limit=a.limit)
+        out(res, 0 if res.get("ok") else 1)
+        return
+    only = [int(x) for x in a.only.split(",") if x.strip()] if a.only else None
+    if a.engine == "manim":
+        from svlib.manimrun import render_scenes
+        res = render_scenes(Path(a.course), lang, tts=a.tts, voice=a.voice, only=only, overwrite=a.overwrite,
+                            python=a.python, quality=a.quality)
+        out(res, 0 if res.get("ok") else 1)
+        return
+    res = make_videos(Path(a.course), lang, tts=a.tts, voice=a.voice, only=only, overwrite=a.overwrite,
+                      burn_captions=not a.no_burn)
+    out(res, 0 if res.get("ok") else 1)
+
+
 def cmd_export(a):
     from svlib.reader import build
     fmt = {"anki": ["anki"], "csv": ["csv"], "html": ["html", "mindmap"], "md": ["md"], "pdf": ["pdf"],
@@ -161,16 +194,24 @@ def cmd_doctor(a):
         False)
     chk("local transcriber (faster-whisper or openai-whisper): audio/video without subtitles", transcriber_available(),
         "pip install faster-whisper (downloads a speech model on first use), or provide .srt/.vtt subtitles", False)
-    chk("arxivisual skill next to studyvisual (visual mode, --paper)",
+    chk("arxivisual skill next to studyvisual (only for --paper; videos use the bundled engine)",
         (Path(__file__).resolve().parents[2] / "arxivisual" / "scripts" / "doctor.py").exists(),
         "copy .claude/skills/arxivisual next to studyvisual", False)
-    chk("python module manim (visual mode only; Python 3.10-3.13)", importlib.util.find_spec("manim") is not None,
+    chk("ffmpeg: built-in video maker (sv.py video) and subtitle tracks inside videos", shutil.which("ffmpeg"),
+        "winget install Gyan.FFmpeg (macOS: brew install ffmpeg; Linux: apt install ffmpeg)", False)
+    from svlib.video import edge_available, system_voice
+    voices = {lg: system_voice(lg) for lg in ("en", "ar", "tr", "kmr")}
+    chk("offline narration voices (sv.py video --tts system): " + ", ".join(f"{k}={v or 'none'}" for k, v in voices.items()),
+        any(voices.values()), "Windows: Settings > Time & language > Speech > add voices; or install espeak-ng. "
+        "Without a voice, videos are captioned only", False)
+    chk("python module edge_tts (sv.py video --tts edge, online, asks first)", edge_available(), "pip install edge-tts", False)
+    chk("python module manim (sv.py video --engine manim; Python 3.10-3.13, or set SV_MANIM_PYTHON)",
+        importlib.util.find_spec("manim") is not None,
         "pip install -r requirements.txt in a Python 3.10-3.13 environment", False)
-    chk("ffmpeg: subtitle tracks inside videos, and visual mode", shutil.which("ffmpeg"), "winget install Gyan.FFmpeg", False)
     chk("node (only for the FSRS JavaScript parity test)", shutil.which("node"), "install Node.js", False)
     ready = all(c["ok"] for c in checks if c["required"])
     out({"ready": ready, "version": __version__, "checks": checks,
-         "note": "For --mode visual also run: python .claude/skills/arxivisual/scripts/doctor.py --lang <lang>"},
+         "note": "For Manim videos (sv.py video --engine manim) also run: python <studyvisual>/scripts/manim/doctor.py --lang <lang>"},
         0 if ready else 1)
 
 
@@ -224,6 +265,28 @@ def main() -> None:
     p.add_argument("--lang", choices=["en", "ar", "tr", "ckb", "kmr"])
     p.add_argument("--export", help="comma list of html,md,csv,anki,mindmap,pdf")
     p.set_defaults(fn=cmd_build)
+
+    p = sub.add_parser("video", help="make MP4 explainer videos from storyboard plans (<lang>/plans/<n>.json) "
+                                      "or, with --from, straight from the study material")
+    p.add_argument("course")
+    p.add_argument("--lang", choices=["en", "ar", "tr", "ckb", "kmr"])
+    p.add_argument("--tts", default="none", choices=["none", "system", "edge"],
+                   help="narration: none = captions only (offline, default); system = this computer's offline voices; "
+                        "edge = Microsoft Edge online voices (sends the narration text to Microsoft)")
+    p.add_argument("--voice", help="voice to use: an Edge voice name (en-US-AvaNeural) or sapi:NAME / say:NAME / espeak:CODE")
+    p.add_argument("--only", help="comma list of plan numbers")
+    p.add_argument("--from", dest="from_", metavar="KINDS",
+                   help="make videos from the study material instead of storyboards: all, or a comma list of "
+                        "summaries,explanations,formulas,flashcards,questions,mindmap")
+    p.add_argument("--limit", type=int, help="with --from: at most this many videos per kind")
+    p.add_argument("--engine", default="slides", choices=["slides", "manim"],
+                   help="slides = built-in, needs only ffmpeg + PyMuPDF (default); manim = render <lang>/scenes/scene_<n>.py "
+                        "with the bundled Manim engine (Python 3.10-3.13, manim, manim-voiceover, LaTeX)")
+    p.add_argument("--python", help="with --engine manim: the Python that has manim (default: SV_MANIM_PYTHON or this one)")
+    p.add_argument("--quality", default="m", choices=["l", "m", "h"], help="with --engine manim: render quality")
+    p.add_argument("--overwrite", action="store_true", help="replace existing videos (including Manim renders)")
+    p.add_argument("--no-burn", action="store_true", help="do not draw captions on the video (a .vtt file is still written)")
+    p.set_defaults(fn=cmd_video)
 
     p = sub.add_parser("export", help="one export format")
     p.add_argument("course")

@@ -2,6 +2,10 @@
 
 ## 1.0.0 - Studyvisual (unreleased)
 ### Added
+- `install.py`: installs both skills for Claude Code, OpenAI Codex, Gemini CLI, GitHub Copilot, Cursor, Windsurf,
+  OpenCode and any agent reading `.agents/skills` (home or `--project` folder, `--dry-run`, never deletes, leaves
+  folders and agent files that are not ours alone). Agents are converted to Codex TOML and OpenCode subagents;
+  elsewhere the skills run each step themselves. Root `AGENTS.md` for agents that open the repository.
 - `/studyvisual` skill and `sv.py` CLI (`ingest`, `reclassify`, `analyze`, `search`, `show`, `validate`, `build`,
   `export`, `analytics`, `modes`, `status`, `schemas`, `doctor`).
 - Ingestion of almost every course file type, each with an honest citation unit: PDF, Word, PowerPoint, Excel,
@@ -11,6 +15,21 @@
   real page numbers; video subtitle tracks through FFmpeg; optional local transcription (faster-whisper);
   ZIP/TAR archives unpacked safely; wrong or missing extensions detected from the content; classification into six source types with confidence, reasons and user overrides; source priorities;
   incremental re-ingest with stable source ids.
+- Explainer videos without Manim: `sv.py video` turns cited storyboards (`<lang>/plans/<n>.json`) into 1080p MP4s
+  with ffmpeg and PyMuPDF, in English, Arabic, Turkish, Sorani and Kurmanji; captions burned in and as WebVTT
+  (shown as a caption track in the study page); narration off by default, offline system voices, or Edge voices
+  with the user's consent; plans whose quotes are not on the cited page are refused. `sv-visual-explainer` now
+  writes the storyboards itself; the Manim engine can render the same plans.
+- Videos from every study artifact: `sv.py video --from all` (or `summaries,explanations,formulas,flashcards,
+  questions,mindmap`) builds cited plans straight from the validated material (QA-excluded items left out), saves
+  them to `<lang>/plans/auto/`, and renders quick reviews, chapters, definitions, misconceptions, concept levels,
+  the formula sheet and code (monospace slides), flashcards, quizzes (question then answer) and the mind map.
+  The sources slide now shows each unit's label (page, slide, sheet, timestamp).
+- The arXivisual Manim engine is bundled in `studyvisual/scripts/manim` (runtime, render, validator, frame
+  extractor, TTS services) with new `sv-manim-generator` and `sv-visual-qa` agents, so videos no longer need the
+  arxivisual skill. It now supports Sorani (RTL) and Kurmanji, offline narration (system voices) and silent
+  captioned tracks, falls back offline when an online engine has no voice for the language, and writes `.vtt`
+  subtitles. Run it with `sv.py video --engine manim`.
 - Cross-source analysis: key terms, definitions, candidate conflicts, duplicates, formulas (damaged ones flagged),
   code snippets with indentation, coverage gaps.
 - Verified citations (`source_id`, page, quote) with exact, normalised and order-aware fuzzy matching; page

@@ -33,9 +33,17 @@ py -3.12 -m venv .venv
 .venv\Scripts\python -m pip install pymupdf python-docx
 .venv\Scripts\python .claude\skills\studyvisual\scripts\sv.py doctor
 ```
-İsteğe bağlı: eski Office, Apple ve OpenDocument dosyaları için LibreOffice, `.apkg` için `genanki`, taranmış sayfalar için Türkçe ve Arapça dil verisiyle Tesseract, videolar için Manim ortamı. Ayrıntılar [kullanım kılavuzunda](docs/tr/GUIDE.md).
+İsteğe bağlı: eski Office, Apple ve OpenDocument dosyaları için LibreOffice, `.apkg` için `genanki`, taranmış sayfalar için Türkçe ve Arapça dil verisiyle Tesseract, açıklama videoları (`--mode visual`) için ffmpeg: `sv.py video` bunları çevrimdışı yapar, ekranda altyazı ve kaynak sayfalarıyla; bilgisayarın sesleriyle seslendirme `--narration system` ile; videolar doğrudan özetlerden, kartlardan, sorulardan, formüllerden ve zihin haritasından da yapılabilir (`sv.py video --from all`); tam animasyon için Manim motoru artık becerinin içinde (`--engine manim`) ve Manim ortamı gerektirir. Ayrıntılar [kullanım kılavuzunda](docs/tr/GUIDE.md).
 
 Bu klasörü Claude Code'da açın ve `/studyvisual` ardından dosyaları yazın. Çıktılar `output/<course-id>/` altına yazılır; `study.tr.html` dosyasını (ders dili Türkçe ise `study.html`) açın.
+
+## Diğer yapay zekâ ajanlarına kurulum
+Beceri açık Agent Skills biçimindedir; Claude Code, OpenAI Codex, Gemini CLI, GitHub Copilot, Cursor, Windsurf ve OpenCode ile çalışır. Depoyu klonlayın ve kurucuyu çalıştırın:
+```
+python install.py --list
+python install.py --platform codex,gemini,copilot,cursor,windsurf,opencode
+```
+Codex ve OpenCode'da alt ajanlar da kurulur; alt ajanı olmayan araçlarda beceri her adımı kendisi yapar (doğrulama ve kaynak gösterme aynıdır). Yalnızca Claude Code ve OpenCode'da denendi. Ayrıntılar: [README.md](README.md).
 
 ## Gizlilik
 Dosyalarınız bilgisayarınızda kalır, hiçbir şey yüklenmez. Çalışma sayfası yalnızca formülleri göstermek için KaTeX'i internetten yükler (yoksa formüller LaTeX olarak görünür). İlerlemeniz tarayıcıda saklanır; **İlerleme** sekmesinden dışa/içe aktarabilir ve sıfırlayabilirsiniz.
