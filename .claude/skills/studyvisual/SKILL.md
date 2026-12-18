@@ -60,7 +60,8 @@ there is one. Every `sv.py` command prints JSON; read it.
 Agent names: when this skill comes from the `studyvisual` plugin, its agents are listed with the plugin prefix
 (`studyvisual:sv-flashcard`); use whichever form the available agent list shows.
 
-No agents (the skill was uploaded on its own, e.g. as a `.skill` file in claude.ai, or the agent list has no
+No agents (an AI tool without subagents, such as Gemini CLI, Copilot, Cursor or Windsurf, the skill uploaded on its own,
+e.g. as a `.skill` file in claude.ai, or the agent list has no
 `sv-*` entries): do each agent step yourself, one after another, following that agent's instructions in
 `references/agents/<agent>.md` (same name, e.g. `references/agents/sv-flashcard.md`). Steps that would run in
 parallel run in sequence; everything else, including validation, stays the same.

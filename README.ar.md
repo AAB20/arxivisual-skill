@@ -1,6 +1,6 @@
 <div dir="rtl">
 
-# Studyvisual 1.0 لـ Claude Code
+# Studyvisual 1.0 لوكلاء الذكاء الاصطناعي البرمجية
 
 [English](README.md) · [Türkçe](README.tr.md) · [کوردی](README.ckb.md) · [Kurdî](README.kmr.md)
 
@@ -38,6 +38,14 @@ py -3.12 -m venv .venv
 اختياري: LibreOffice لملفات Office القديمة وملفات Apple وOpenDocument، و`genanki` لملف ‎`.apkg`‎، وبرنامج Tesseract مع بيانات العربية والتركية لقراءة الصفحات الممسوحة ضوئيًا، و ffmpeg لفيديوهات الشرح (`--mode visual`): يصنعها `sv.py video` دون اتصال بالإنترنت، مع ترجمة نصية على الشاشة ومصادر الصفحات، وبأصوات الحاسوب إن وُجدت (`--narration system`)؛ ويمكن صنع فيديوهات مباشرة من الملخصات والبطاقات والأسئلة والصيغ والخريطة الذهنية (`sv.py video --from all`)؛ ومحرّك Manim للرسوم المتحركة الكاملة مضمَّن الآن في المهارة (`--engine manim`) ويحتاج بيئة Manim. التفاصيل في [دليل الاستخدام](docs/ar/GUIDE.md).
 
 افتح هذا المجلد في Claude Code واكتب ‎`/studyvisual`‎ متبوعًا بالملفات. تُحفظ النتائج في ‎`output/<course-id>/`‎، وافتح ‎`study.ar.html`‎ (أو ‎`study.html`‎ إذا كانت لغة المقرر العربية).
+
+## التثبيت على منصات الذكاء الاصطناعي الأخرى
+المهارة بصيغة Agent Skills المفتوحة، فتعمل في Claude Code وOpenAI Codex وGemini CLI وGitHub Copilot وCursor وWindsurf وOpenCode. انسخ المستودع ثم شغّل المثبّت واختر المنصات:
+```powershell
+python install.py --list
+python install.py --platform codex,gemini,copilot,cursor,windsurf,opencode
+```
+في Codex وOpenCode تُثبَّت الوكلاء الفرعية أيضًا؛ وفي المنصات التي لا تدعم الوكلاء الفرعية تنفّذ المهارة كل خطوة بنفسها، مع التحقق والاستشهادات نفسها. جُرِّب فعليًا في Claude Code وOpenCode فقط. في claude.ai ارفع الملف ‎`dist/studyvisual.skill`‎. التفاصيل في [README.md](README.md).
 
 ## الخصوصية
 ملفاتك تبقى على جهازك ولا يُرفع شيء. لا تتصل صفحة المذاكرة بالإنترنت إلا لتحميل مكتبة KaTeX لعرض المعادلات (بدونها تظهر المعادلات بصيغة LaTeX). يُحفظ تقدّمك في متصفحك، ويمكنك تصديره واستيراده وإعادة ضبطه من تبويب **التقدّم**.

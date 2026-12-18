@@ -50,3 +50,8 @@ What is implemented and tested is described in the README. This page lists what 
   are not read.
 - Spreadsheet formulas show their last saved values; dates appear as stored (often serial numbers).
 - E-mail attachments are listed but not read; save them as files.
+- Other AI agents: `install.py` copies the skills to the folders Codex, Gemini CLI, Copilot, Cursor, Windsurf and
+  OpenCode document. Only Claude Code and OpenCode 1.18 were checked here (OpenCode lists both skills and all 16
+  agents); the others were not run. Gemini CLI marks skills as experimental (enable them in its settings). Agents
+  without subagents run the steps one after another, which is slower on large courses. Chat-only web apps that
+  cannot run local Python cannot run the pipeline.

@@ -1,4 +1,4 @@
-# Studyvisual 1.0 for Claude Code: English · العربية · Türkçe · کوردی · Kurdî
+# Studyvisual 1.0 for AI coding agents: English · العربية · Türkçe · کوردی · Kurdî
 
 Studyvisual turns your course material (lecture slides and PDFs, professor notes, textbook chapters, references,
 past exams) into a **cited, offline study pack**: summaries, explanations at three levels, mind maps, practice tests
@@ -63,8 +63,35 @@ Details: [docs/en/ARCHITECTURE.md](docs/en/ARCHITECTURE.md) · agents: [docs/en/
 /plugin marketplace add AAB20/arxivisual-skill
 /plugin install studyvisual@studyvisual
 ```
-This adds both skills (`/studyvisual`, `/arxivisual`) and their 14 agents to every project. Then install the Python
+This adds both skills (`/studyvisual`, `/arxivisual`) and their 16 agents to every project. Then install the Python
 packages below once; the scripts run with the Python on your `PATH`.
+
+## Install for other AI agents
+The skills use the open Agent Skills format (a folder with `SKILL.md`), so they work in other agents too. Clone this
+repository and run the installer with the agents you use:
+```
+python install.py --list
+python install.py --platform codex,gemini,copilot,cursor,windsurf,opencode
+python install.py --platform all --project path/to/your/repo     # one project instead of your home folder
+```
+| Agent | Skills go to (home / project) | Pipeline agents |
+|---|---|---|
+| Claude Code | `~/.claude/skills` / `.claude/skills` | yes |
+| OpenAI Codex | `~/.codex/skills` / `.agents/skills` | yes, as `~/.codex/agents/*.toml` |
+| Gemini CLI | `~/.gemini/skills` / `.gemini/skills` | no: the skill runs each step itself |
+| GitHub Copilot (CLI, VS Code, cloud agent) | `~/.copilot/skills` / `.github/skills` | no: the skill runs each step itself |
+| Cursor | `~/.cursor/skills` / `.cursor/skills` | no: the skill runs each step itself |
+| Windsurf | `~/.codeium/windsurf/skills` / `.windsurf/skills` | no: the skill runs each step itself |
+| OpenCode | `~/.config/opencode/skills` / `.opencode/skills` | yes, as subagents |
+| Others that read `.agents/skills` | `~/.agents/skills` / `.agents/skills` | no |
+
+Where an agent has no subagents, the skill does each step one after another from `references/agents/*.md`; the
+scripts, validation and citations are the same. Install for one agent per folder: some agents also read other agents'
+folders (Cursor and OpenCode read `.claude/skills`; Gemini CLI reads `.agents/skills`), so a second copy only adds a
+duplicate. Agents that cannot run local Python (chat-only web apps) cannot run the pipeline. In claude.ai, upload
+`dist/studyvisual.skill`. Tested here: Claude Code, and OpenCode 1.18 (it lists the skills and all 16 agents); the
+others were installed to their documented folders but not run. Opening this repository in any agent also works:
+[AGENTS.md](AGENTS.md) tells it where the skills are.
 
 ## Setup
 Python 3.10 or newer. Only PyMuPDF is required for the study pipeline.
@@ -104,7 +131,7 @@ narration) are used only if you configure them yourself.
 ```bash
 python -m unittest discover -s tests -v
 ```
-158 tests (one Manim render test skipped when Manim is missing) on synthetic fixtures (English/Arabic/Turkish PDFs, Sorani and Kurmanji documents, a DOCX handout, a PPTX, a past exam, about 30 other file formats, a conflicting
+169 tests (one Manim render test skipped when Manim is missing) on synthetic fixtures (English/Arabic/Turkish PDFs, Sorani and Kurmanji documents, a DOCX handout, a PPTX, a past exam, about 30 other file formats, a conflicting
 definition, a scanned page, a damaged PDF, formulas and code): extraction, classification, citations, validation
 (including 15 deliberately broken artifacts), study-page payload, RTL build, exports, FSRS (Python vs the page's
 JavaScript), analytics, schemas, and the legacy arXivisual scripts. See [docs/en/LIMITATIONS.md](docs/en/LIMITATIONS.md)

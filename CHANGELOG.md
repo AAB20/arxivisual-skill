@@ -2,6 +2,10 @@
 
 ## 1.0.0 - Studyvisual (unreleased)
 ### Added
+- `install.py`: installs both skills for Claude Code, OpenAI Codex, Gemini CLI, GitHub Copilot, Cursor, Windsurf,
+  OpenCode and any agent reading `.agents/skills` (home or `--project` folder, `--dry-run`, never deletes, leaves
+  folders and agent files that are not ours alone). Agents are converted to Codex TOML and OpenCode subagents;
+  elsewhere the skills run each step themselves. Root `AGENTS.md` for agents that open the repository.
 - `/studyvisual` skill and `sv.py` CLI (`ingest`, `reclassify`, `analyze`, `search`, `show`, `validate`, `build`,
   `export`, `analytics`, `modes`, `status`, `schemas`, `doctor`).
 - Ingestion of almost every course file type, each with an honest citation unit: PDF, Word, PowerPoint, Excel,

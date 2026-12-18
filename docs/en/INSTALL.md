@@ -14,6 +14,11 @@
 | Node.js (optional) | only for the FSRS JavaScript parity test | `node --version` |
 | Python 3.10-3.13, Manim, FFmpeg, LaTeX, edge-tts | videos (mode `visual`) and the arXivisual pipeline | `python .claude/skills/arxivisual/scripts/doctor.py` |
 
+## Which AI agent
+Claude Code: the plugin (`/plugin install studyvisual@studyvisual`) or a copy of `.claude/skills` and `.claude/agents`.
+Codex, Gemini CLI, Copilot, Cursor, Windsurf, OpenCode: `python install.py --platform <names>` from a clone (see
+`python install.py --list` and the README table). The Python steps below are the same for every agent.
+
 ## Steps
 Windows (PowerShell):
 ```powershell
