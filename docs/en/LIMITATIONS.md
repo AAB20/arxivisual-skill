@@ -16,11 +16,16 @@ What is implemented and tested is described in the README. This page lists what 
   measured to confirm right-to-left layout. Narration was tested with the Windows offline voice (English); Edge
   voices, macOS `say` and espeak-ng are implemented but untested here. Videos from the study material
   (`--from`) are tested from every artifact kind, with QA exclusions, in English and Arabic
-  (`tests/test_videogen.py`). The bundled Manim engine (`scripts/manim`) was not run here (Manim needs Python
-  3.10-3.13 and LaTeX, not installed): its validator with Sorani and Kurmanji scenes, subtitle conversion, voice
-  fallback and silent narration track are tested (`tests/test_manim_engine.py`); the full render test is skipped.
-- **Built-in videos are slides, not animations.** `shape` items in a storyboard are skipped; math is shown as
-  readable text converted from LaTeX (fractions as a/b, powers as superscripts), not typeset.
+  (`tests/test_videogen.py`). The Manim engine was run here with Python 3.11 and Manim 0.22.1 (no LaTeX): every
+  `--from` kind rendered in English (16 videos, silent with burned captions) and quizzes and summaries in Arabic;
+  flashcards and quizzes with the Windows offline voice; a hand-written Kurmanji scene; frames were checked by eye.
+  Not tried: Turkish, Sorani and Kurmanji `--from` videos, macOS and Linux, Manim with LaTeX installed (MathTex
+  is then used instead of the text fallback). Manim-only tests skip when `SV_MANIM_PYTHON` names no Manim Python.
+- **Without Manim, videos are slides, not animations.** Same look (black background, outlined boxes), but each
+  beat appears at once; `shape` items are skipped; math is readable text converted from LaTeX, not typeset.
+- **Diagram layouts are fixed.** The automatic style draws 11 layouts (title, points, steps, card, quiz, answer,
+  versus, formula, code, tree, table). Bar charts, number lines, timelines and moving processes need a
+  hand-written scene from `sv-manim-generator`.
 - **The agents' writing quality.** Tests use hand-written example artifacts; they prove the validator, build and
   page work, not that every generated summary is good. That is what QA and the citation checks are for.
 - **Study page interactions** were checked by hand in a Chromium-based browser (tabs, practice grading of every

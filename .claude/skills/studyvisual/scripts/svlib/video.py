@@ -143,6 +143,10 @@ def latex_to_text(s: str) -> str:
 
 # ----------------------------------------------------------------------------- plan checks
 
+# Beat layouts the Manim style draws (scripts/manim/sv_style.py); the slide engine uses on_screen instead.
+LAYOUTS = ("title", "points", "steps", "card", "quiz", "answer", "versus", "formula", "code", "tree", "table", "sources")
+
+
 def check_plan(plan, course: Course | None, topic_ids: set[str] | None) -> tuple[list[str], list[str]]:
     """Return (errors, warnings) for one storyboard plan."""
     errors, warns = [], []
@@ -168,6 +172,11 @@ def check_plan(plan, course: Course | None, topic_ids: set[str] | None) -> tuple
             if not isinstance(it, dict) or it.get("kind") not in ("text", "math", "shape", "code") or not isinstance(it.get("content"), str):
                 errors.append(f"beat {k}: on_screen items are {{kind: text|math|shape|code, content: string}}")
                 break
+        if "layout" in b:
+            if b["layout"] not in LAYOUTS:
+                warns.append(f"beat {k}: unknown layout '{b['layout']}' (drawn as boxes); use one of {', '.join(LAYOUTS)}")
+            elif not isinstance(b.get("data"), dict):
+                errors.append(f"beat {k}: layout '{b['layout']}' needs a data object")
     if not isinstance(plan.get("title"), str) or not plan["title"].strip():
         errors.append("plan has no title")
     tid = plan.get("topic_id") or plan.get("section_id")
@@ -186,24 +195,33 @@ def check_plan(plan, course: Course | None, topic_ids: set[str] | None) -> tuple
 
 # ----------------------------------------------------------------------------- slides
 
+# Same look as the Manim style (scripts/manim/sv_style.py): black background, bold centred heading, each idea in an
+# outlined box with a faint fill, one small palette.
+PALETTE = [("#4FB3CC", "#0b2027"), ("#7BC062", "#13200d"), ("#E8792B", "#26150a"), ("#E8C547", "#241f0b"),
+           ("#A08BE0", "#1a1626"), ("#E0574B", "#26100e")]
+
 CSS = """
-body{margin:0;color:#e2e8f0;font-family:sans-serif}
-h1{font-size:34px;margin:0 0 18px 0;color:#7dd3fc}
+body{margin:0;color:#ffffff;font-family:sans-serif}
 p{margin:0 0 14px 0}
-p.text{font-size:30px}
-p.lead{font-size:40px;color:#f8fafc}
-p.math{font-size:32px;color:#fde68a;font-family:serif;text-align:center}
-p.cap{font-size:21px;color:#f1f5f9;margin:0}
-p.head{font-size:17px;color:#94a3b8;margin:0}
-p.src{font-size:15px;color:#94a3b8;margin:0}
-pre{font-size:19px;color:#bbf7d0;font-family:monospace;margin:0 0 14px 0;white-space:pre-wrap}
+p.h1{font-size:32px;font-weight:bold;margin:0 0 24px 0}
+p.box{font-size:26px;padding:10px 18px;border:2px solid #4FB3CC;background-color:#0b2027}
+p.lead{font-size:48px;font-weight:bold;margin:0 0 16px 0}
+p.sub{font-size:26px;color:#A9AFB8}
+p.math{font-size:32px;color:#E8C547;font-family:serif;border:2px solid #E8C547;background-color:#14120a;padding:12px}
+p.cap{font-size:20px;color:#C9CED6;margin:0}
+p.head{font-size:14px;color:#5F6670;margin:0}
+p.src{font-size:15px;color:#A9AFB8;margin:0}
+pre{font-size:19px;color:#CDEBC0;font-family:monospace;margin:0 0 14px 0;white-space:pre-wrap;
+    border:2px solid #8A8F98;background-color:#0c0d0f;padding:12px}
 """
 
 
-def _para(text: str, cls: str, lang: str) -> str:
+def _para(text: str, cls: str, lang: str, align: str = "start", style: str = "") -> str:
     rtl = lang in RTL_LANGS
     # MuPDF flips text-align inside dir="rtl" (left renders on the right), so "left" here means start-aligned.
-    return f'<p class="{cls}" dir="{"rtl" if rtl else "ltr"}" lang="{lang}" style="text-align:left">{html.escape(text)}</p>'
+    a = "center" if align == "center" else "left"
+    return (f'<p class="{cls}" dir="{"rtl" if rtl else "ltr"}" lang="{lang}" style="text-align:{a};{style}">'
+            f'{html.escape(text)}</p>')
 
 
 def _code(text: str) -> str:
@@ -211,7 +229,7 @@ def _code(text: str) -> str:
 
 
 def _math(text: str) -> str:
-    return f'<p class="math" dir="ltr">⁦{html.escape(text)}⁩</p>'
+    return f'<p class="math" dir="ltr" style="text-align:center">⁦{html.escape(text)}⁩</p>'
 
 
 def render_slide(out_png: Path, plan: dict, beat_no: int, beat_total: int, items: list[dict], lang: str,
@@ -219,25 +237,29 @@ def render_slide(out_png: Path, plan: dict, beat_no: int, beat_total: int, items
     import pymupdf
     doc = pymupdf.open()
     pg = doc.new_page(width=W, height=H)
-    pg.draw_rect(pg.rect, color=None, fill=(0.059, 0.090, 0.165))
-    pg.draw_rect(pymupdf.Rect(0, 0, W, 6), color=None, fill=(0.22, 0.74, 0.97))
-    # header: video title + beat counter
-    pg.insert_htmlbox(pymupdf.Rect(40, 18, W - 40, 44), _para(f"{plan.get('title', '')}  ·  {beat_no}/{beat_total}", "head", lang), css=CSS)
+    pg.draw_rect(pg.rect, color=None, fill=(0, 0, 0))
     body = []
     texts = [it for it in items if it.get("kind") == "text"]
+    boxes = 0
     for it in items:
         if it["kind"] == "math":
             body.append(_math(latex_to_text(it["content"])))
         elif it["kind"] == "code":
             body.append(_code(it["content"]))
         elif it["kind"] == "text":
-            lead = beat_no == 1 and it is texts[0]
-            body.append(_para(it["content"], "lead" if lead else "text", lang))
+            if beat_no == 1:
+                body.append(_para(it["content"], "lead" if it is texts[0] else "sub", lang, "center"))
+            elif it is texts[0] and len(texts) > 1:
+                body.append(_para(it["content"], "h1", lang, "center"))
+            else:
+                line, fill = PALETTE[boxes % len(PALETTE)]
+                boxes += 1
+                body.append(_para(it["content"], "box", lang, style=f"border-color:{line};background-color:{fill}"))
     if sources:
         body.append(_para(f"{SOURCES_LABEL.get(lang, 'Sources')}: " + " · ".join(sources), "src", lang))
     bottom = H - 104 if caption else H - 30
     if body:
-        area = pymupdf.Rect(60, 60, W - 60, bottom - 10)
+        area = pymupdf.Rect(90, 34, W - 90, bottom - 10)
         scratch = doc.new_page(width=W, height=H)          # measure first, then centre vertically
         spare, scale = scratch.insert_htmlbox(area, "".join(body), css=CSS)
         doc.delete_page(scratch.number)
@@ -247,12 +269,12 @@ def render_slide(out_png: Path, plan: dict, beat_no: int, beat_total: int, items
         pg.insert_htmlbox(area, "".join(body), css=CSS)
     if caption:
         box = pymupdf.Rect(30, H - 98, W - 30, H - 20)
-        pg.draw_rect(box, color=None, fill=(0.0, 0.0, 0.0), fill_opacity=0.55, radius=0.12)
+        pg.draw_rect(box, color=None, fill=(0.06, 0.07, 0.08), radius=0.12)
         pg.insert_htmlbox(box + (16, 8, -16, -6), _para(caption, "cap", cap_lang), css=CSS)
-    # progress bar
+    # thin progress line
     done = W * beat_no / beat_total
-    bar = pymupdf.Rect(W - done, H - 5, W, H) if lang in RTL_LANGS else pymupdf.Rect(0, H - 5, done, H)
-    pg.draw_rect(bar, color=None, fill=(0.22, 0.74, 0.97))
+    bar = pymupdf.Rect(W - done, H - 3, W, H) if lang in RTL_LANGS else pymupdf.Rect(0, H - 3, done, H)
+    pg.draw_rect(bar, color=None, fill=(0.31, 0.70, 0.80))
     pg.get_pixmap(dpi=DPI).save(str(out_png))
     doc.close()
 
@@ -485,8 +507,30 @@ def source_labels(course: Course, citations: list[dict], n: int = 3) -> list[str
     return out[:n]
 
 
+def render_any(engine: str, plan: dict, out: Path, lang: str, tts: str, voice_id: str | None, voice_arg: str | None,
+               burn_captions: bool, sources: list[str] | None, python: str | None = None, quality: str = "m") -> dict:
+    """Render one plan with the slide engine or, for engine 'manim', animated in the Studyvisual Manim style."""
+    if engine == "manim":
+        from .manimrun import render_plan_manim
+        return render_plan_manim(plan, out, lang, tts, voice_arg, sources, python, quality, burn_captions,
+                                 sources_heading=SOURCES_LABEL.get(lang, "Sources"))
+    return dict(render_plan(plan, out, lang, voice_id, burn_captions, sources), engine="slides")
+
+
+def resolve_engine(engine: str, python: str | None = None) -> tuple[str, str | None]:
+    """auto -> manim when Manim is installed for `python` (or SV_MANIM_PYTHON), else slides. Returns (engine, note)."""
+    if engine != "auto":
+        return engine, None
+    from .manimrun import manim_python
+    exe, problem = manim_python(python)
+    if problem:
+        return "slides", "Manim is not installed, so the videos are slides (install Manim for animated videos)"
+    return "manim", None
+
+
 def make_videos(course_dir: Path, lang: str, tts: str = "none", voice: str | None = None, only: list[int] | None = None,
-                overwrite: bool = False, burn_captions: bool = True) -> dict:
+                overwrite: bool = False, burn_captions: bool = True, engine: str = "slides", python: str | None = None,
+                quality: str = "m") -> dict:
     missing = tools_missing()
     if missing:
         return {"ok": False, "error": missing}
@@ -534,20 +578,33 @@ def make_videos(course_dir: Path, lang: str, tts: str = "none", voice: str | Non
         if (tts, nlang) not in voices:
             voices[(tts, nlang)] = pick_voice(tts, nlang, voice)
         v, why = voices[(tts, nlang)]
-        if tts != "none" and not v:
+        if tts != "none" and not v and engine != "manim":
             entry["warnings"].append(f"{why}: captions only")
+        scene = course.root / lang / "scenes" / f"scene_{n}.py"
+        if engine == "manim" and scene.exists():        # a hand-written scene (sv-manim-generator) wins
+            from .manimrun import render_scenes
+            r = render_scenes(course.root, lang, tts=tts, voice=voice, only=[n], overwrite=True, python=python,
+                              quality=quality)
+            done = (r.get("videos") or [{}])[0]
+            ok = r.get("ok") and done.get("status") == "made"
+            entry.update(status="made" if ok else "error", engine="manim-scene",
+                         **({} if ok else {"errors": [str(done.get("error") or done.get("issues") or r.get("error"))]}))
+            failed += 0 if ok else 1
+            results.append(entry)
+            continue
         try:
-            info = render_plan(plan, out, lang, v, burn_captions, source_labels(course, plan.get("citations")) or None)
+            info = render_any(engine, plan, out, lang, tts, v, voice, burn_captions,
+                              source_labels(course, plan.get("citations")) or None, python, quality)
         except Exception as e:
             entry.update(status="error", errors=[str(e)])
             results.append(entry)
             failed += 1
             continue
-        entry.update(status="made", narration=v or "none (captions)", **info)
+        entry.update(status="made", narration=(v or "none (captions)") if engine != "manim" else info.get("tts"), **info)
         results.append(entry)
-    return {"ok": failed == 0, "lang": lang, "tts": tts, "videos": results,
+    return {"ok": failed == 0, "lang": lang, "tts": tts, "engine": engine, "videos": results,
             "made": sum(r["status"] == "made" for r in results), "failed": failed}
 
 
-__all__ = ["latex_to_text", "check_plan", "render_plan", "make_videos", "pick_voice", "system_voice", "speak",
+__all__ = ["latex_to_text", "check_plan", "render_plan", "render_any", "resolve_engine", "make_videos", "pick_voice", "system_voice", "speak",
            "source_labels", "tools_missing", "LANGS"]

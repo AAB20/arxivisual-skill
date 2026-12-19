@@ -41,7 +41,7 @@ python install.py --platform codex,gemini,copilot,cursor,windsurf,opencode
 Di Codex û OpenCode de ajanên alîkar jî têne sazkirin; di amûrên din de jêhatî her gavê bi xwe dike, bi heman kontrol û çavkaniyan. Tenê di Claude Code û OpenCode de hatiye ceribandin. Hûrgilî: [README.md](README.md).
 
 ## Sînor
-- Vîdyoyên ravekirinê (`--mode visual`) bi kurdî jî tên çêkirin (`sv.py video`, ffmpeg divê), bi binnivîs; dengê kurmancî tenê bi espeak-ng heye (`--narration system`). Motora Manim niha di nav skill de ye û bi her pênc zimanan dixebite (bi binnivîs, dengê kurdî tune ye). Herwiha vîdyo rasterast ji kurte, kart, pirs, formul û nexşeya hişî tên çêkirin (`sv.py video --from all`).
+- Vîdyoyên ravekirinê (`--mode visual`) bi kurdî jî tên çêkirin (`sv.py video`, ffmpeg divê), bi binnivîs; dengê kurmancî tenê bi espeak-ng heye (`--narration system`). Motora Manim niha di nav skill de ye û bi her pênc zimanan dixebite (bi binnivîs, dengê kurdî tune ye). Herwiha vîdyo rasterast ji kurte, kart, pirs, formul û nexşeya hişî tên çêkirin (`sv.py video --from all`). Hemû vîdyo bi heman awayî ne: paşxaneya reş, qutiyên rengîn û tîrên ku bi ravekirinê re ava dibin.
 - Dema ku kurmancî bi tîpên erebî hatibe nivîsandin, Studyvisual wê wek soranî an erebî dibîne; tîpên latînî (Hawar) bi kar bîne.
 
 ## Nepenîtî

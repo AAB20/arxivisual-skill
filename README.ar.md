@@ -35,7 +35,7 @@ py -3.12 -m venv .venv
 .venv\Scripts\python -m pip install pymupdf python-docx
 .venv\Scripts\python .claude\skills\studyvisual\scripts\sv.py doctor
 ```
-اختياري: LibreOffice لملفات Office القديمة وملفات Apple وOpenDocument، و`genanki` لملف ‎`.apkg`‎، وبرنامج Tesseract مع بيانات العربية والتركية لقراءة الصفحات الممسوحة ضوئيًا، و ffmpeg لفيديوهات الشرح (`--mode visual`): يصنعها `sv.py video` دون اتصال بالإنترنت، مع ترجمة نصية على الشاشة ومصادر الصفحات، وبأصوات الحاسوب إن وُجدت (`--narration system`)؛ ويمكن صنع فيديوهات مباشرة من الملخصات والبطاقات والأسئلة والصيغ والخريطة الذهنية (`sv.py video --from all`)؛ ومحرّك Manim للرسوم المتحركة الكاملة مضمَّن الآن في المهارة (`--engine manim`) ويحتاج بيئة Manim. التفاصيل في [دليل الاستخدام](docs/ar/GUIDE.md).
+اختياري: LibreOffice لملفات Office القديمة وملفات Apple وOpenDocument، و`genanki` لملف ‎`.apkg`‎، وبرنامج Tesseract مع بيانات العربية والتركية لقراءة الصفحات الممسوحة ضوئيًا، و ffmpeg لفيديوهات الشرح (`--mode visual`): يصنعها `sv.py video` دون اتصال بالإنترنت، مع ترجمة نصية على الشاشة ومصادر الصفحات، وبأصوات الحاسوب إن وُجدت (`--narration system`)؛ ويمكن صنع فيديوهات مباشرة من الملخصات والبطاقات والأسئلة والصيغ والخريطة الذهنية (`sv.py video --from all`)؛ وكل الفيديوهات بمظهر واحد: خلفية سوداء وصناديق ملوّنة وأسهم تُبنى مع الشرح؛ تتحرك بمحرّك Manim إن كان مثبتًا (الوضع الافتراضي `--engine auto`)، وإلا تُعرض شرائح بالمظهر نفسه. التفاصيل في [دليل الاستخدام](docs/ar/GUIDE.md).
 
 افتح هذا المجلد في Claude Code واكتب ‎`/studyvisual`‎ متبوعًا بالملفات. تُحفظ النتائج في ‎`output/<course-id>/`‎، وافتح ‎`study.ar.html`‎ (أو ‎`study.html`‎ إذا كانت لغة المقرر العربية).
 

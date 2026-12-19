@@ -30,9 +30,18 @@ You choose what to explain on video and write the storyboards. You do not write 
        drawing in English (used only by the Manim engine; the built-in engine skips them, so never put the only
        copy of an idea in a shape).
      - `duration_seconds`: a hint for captioned videos (about 1 s per 2.5 words of narration).
+     - `layout` + `data` (optional, recommended): how the animated (Manim) video draws the beat, as a dark diagram
+       of outlined boxes that build up with the narration. One of `title {title, subtitle}`,
+       `points {heading, items}`, `steps {heading, items}` (numbered boxes joined by arrows), `card {front, back}`,
+       `versus {wrong_label, wrong, right_label, right}`, `formula {name, latex, vars: [[symbol, meaning]], use}`,
+       `code {heading, code, note}`, `tree {root, detail, children}`, `table {heading, columns, rows}`,
+       `quiz {heading, stem, options: [[id, text]]}`, `answer {... , correct: [ids], answer, explanation}`.
+       Box texts are short phrases (≤ 8 words) in `lang`, taken from the beat's on_screen text and narration; no new
+       facts. Without a layout the beat's on_screen items are drawn as boxes.
    - Arabic and Sorani: write in real Arabic script; numbered steps may use ١ ٢ ٣. Turkish and Kurmanji: real
      ç ğ ı ş ö ü / ê î û letters. Use the instructor's terms from the topic map.
 3. Check each plan file is valid JSON (`python -c "import json,sys; json.load(open(sys.argv[1], encoding='utf-8'))" <file>`).
 
 ## Reply
-A table: n, topic, title, beats, seconds, citations. Then: "Run `sv.py video $C --lang <lang>` to make the videos."
+A table: n, topic, title, beats, seconds, citations. Then: "Run `sv.py video $C --lang <lang>` to make the videos
+(animated when Manim is installed, slides otherwise)."

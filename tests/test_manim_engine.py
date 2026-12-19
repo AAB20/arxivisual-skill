@@ -14,12 +14,15 @@ from pathlib import Path
 from helpers import SV_SCRIPTS, run_sv
 
 ENGINE = SV_SCRIPTS / "manim"
+# The Python that has Manim: SV_MANIM_PYTHON (Manim needs 3.10-3.13) or the one running the tests.
+MANIM_PY = os.environ.get("SV_MANIM_PYTHON") or sys.executable
 HAS_MANIM = shutil.which("ffmpeg") is not None and subprocess.run(
-    [sys.executable, "-c", "import manim, manim_voiceover"], capture_output=True).returncode == 0
+    [MANIM_PY, "-c", "import manim, manim_voiceover"], capture_output=True).returncode == 0
 
 SCENE = '''from manim import *
 from manim_voiceover import VoiceoverScene
 from axv_runtime import *
+from sv_style import *
 
 
 class Scene1(VoiceoverScene):
@@ -30,7 +33,7 @@ class Scene1(VoiceoverScene):
         with self.voiceover(text="{n1}") as tracker:
             self.play(Write(t), run_time=tracker.duration)
         # Beat 2
-        m = MathTex(r"{math}")
+        m = math_mob(r"{math}")
         with self.voiceover(text="{n2}") as tracker:
             self.play(Write(m), run_time=tracker.duration)
         # Beat 3
@@ -161,6 +164,28 @@ class Render(unittest.TestCase):
         self.assertIn("kmr", r.stdout)
         self.assertIn("system", r.stdout)
 
+    def test_render_offers_plan_mode(self):
+        r = subprocess.run([sys.executable, str(ENGINE / "render.py"), "--help"], capture_output=True, text=True)
+        self.assertIn("--plan", r.stdout)
+
+    @unittest.skipUnless(HAS_MANIM, "manim and manim-voiceover not installed")
+    def test_infer_picks_layouts(self):
+        code = textwrap.dedent("""
+            import json, sys
+            sys.path.insert(0, sys.argv[1])
+            from sv_style import infer
+            plan = {"title": "T"}
+            out = [infer({"on_screen": [{"kind": "text", "content": "Sorting"}]}, 0, plan)[0],
+                   infer({"on_screen": [{"kind": "text", "content": "R"}, {"kind": "math", "content": "x^2"}]}, 1, plan)[0],
+                   infer({"on_screen": [{"kind": "code", "content": "x = 1"}]}, 1, plan)[0],
+                   infer({"on_screen": [{"kind": "text", "content": "H"}, {"kind": "text", "content": "a"}]}, 1, plan)[0],
+                   infer({"layout": "quiz", "data": {"stem": "?"}}, 1, plan)[0]]
+            print(json.dumps(out))
+        """)
+        r = subprocess.run([MANIM_PY, "-c", code, str(ENGINE)], capture_output=True, text=True, timeout=300)
+        self.assertEqual(json.loads(r.stdout.strip().splitlines()[-1]), ["title", "formula", "code", "points", "quiz"],
+                         r.stderr[-800:])
+
     def test_sv_video_engine_manim_without_scenes_or_manim(self):
         tmp = Path(tempfile.mkdtemp(prefix="sv-manim-"))
         try:
@@ -190,7 +215,8 @@ class Render(unittest.TestCase):
             course = tmp / "course"
             run_sv("ingest", course, src, "--title", "T", "--lang", "kmr")
             write_scene(course, "kmr", KMR)
-            rc, res = run_sv("video", course, "--engine", "manim", "--quality", "l", "--tts", "none", check=False)
+            rc, res = run_sv("video", course, "--engine", "manim", "--quality", "l", "--tts", "none",
+                             "--python", MANIM_PY, check=False)
             self.assertEqual(res["made"], 1, res)
             self.assertTrue((course / "kmr" / "videos" / "scene_1.mp4").exists())
         finally:

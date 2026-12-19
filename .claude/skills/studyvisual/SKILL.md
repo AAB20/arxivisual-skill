@@ -108,16 +108,27 @@ Launch these **in parallel** in one message, each with `$C`, the lang, and the s
 
 #### Videos
 Videos land in `$C/<lang>/videos/`; the study page shows them under "Videos" with their captions.
+- **Look (both engines)**: dark diagram explainers. Black background, a bold heading at the top, each idea in a
+  rounded outlined box with a faint fill in one palette (teal, green, orange, yellow, purple, red), arrows joining
+  steps, the correct quiz answer turning green; short phrases on screen, the narration says the rest.
+- **Engine (`--engine auto`, the default)**: Manim when it is installed (`SV_MANIM_PYTHON` or `--python` names a
+  Python 3.10-3.13 with `manim` and `manim-voiceover`), otherwise the built-in slides. With Manim, every plan, from
+  storyboards or `--from`, is animated in that style with no scene code: the boxes and arrows build up one by one
+  while the narration speaks (`scripts/manim/sv_style.py`, `PlanScene`). Each beat's `layout` + `data` (title,
+  points, steps, card, quiz, answer, versus, formula, code, tree, table) says how to draw it; `--from` plans carry
+  them, and a storyboard beat without one is drawn from its `on_screen` items. `--engine slides` forces the
+  built-in engine; the result's `engine` and `notes` say which one ran. LaTeX is optional (math falls back to
+  readable text).
 - **From the study material (no storyboard needed)**: `$SV video $C --lang <lang> --from all` (or a comma list of
   `summaries,explanations,formulas,flashcards,questions,mindmap`). Makes `summaries-quick.mp4`, one video per chapter,
   definitions, misconceptions, one per explained concept (beginner → advanced), the formula sheet and code, flashcards
   read front then back, practice quizzes (question, then answer and explanation) and the mind map by topic. Uses
   only items that passed validation and QA, cites their sources on the last slide, and saves each generated plan to
   `$C/<lang>/plans/auto/<name>.json`. `--limit N` caps videos per kind. Run it after `$SV build` succeeds.
-- **From storyboards (built-in slides, default engine)**: `$SV video $C --lang <lang> [--tts none|system|edge]`
-  renders `$C/<lang>/plans/<n>.json` to `scene_<n>.mp4`. Needs only ffmpeg and PyMuPDF, works offline in all five
-  languages (Arabic and Sorani right-to-left): one slide per beat, items appearing in order, math as readable text,
-  the narration as a caption bar plus a `.vtt` caption file, cited sources on the last slide.
+- **From storyboards**: `$SV video $C --lang <lang> [--tts none|system|edge]` renders `$C/<lang>/plans/<n>.json` to
+  `scene_<n>.mp4`. The slide engine needs only ffmpeg and PyMuPDF and works offline in all five languages (Arabic
+  and Sorani right-to-left): one slide per beat, items appearing in order, math as readable text, the narration as
+  a caption bar plus a `.vtt` caption file, cited sources on the last slide.
 - Narration (`--tts`, both engines):
   - `none` (default): silent video with captions; nothing leaves the computer.
   - `system`: this computer's offline voices (`$SV doctor` lists them per language).
@@ -125,12 +136,10 @@ Videos land in `$C/<lang>/videos/`; the study page shows them under "Videos" wit
     first and use it only with their yes.
   No engine has a Sorani voice (espeak-ng has Kurmanji), so Kurdish videos are usually captioned: say so. For
   spoken narration in another language, set the plans' `narration_lang` to `en`, `ar` or `tr` (captions follow it).
-- **Manim (richer animation, optional, bundled)**: the arXivisual Manim engine is included in `scripts/manim/` and
-  works in all five languages. Use it only if the user wants animation and
-  `python <skill>/scripts/manim/doctor.py --lang <lang>` is ready (Python 3.10-3.13 with `manim` and
-  `manim-voiceover`, LaTeX). Per plan: `sv-manim-generator` → `$C/<lang>/scenes/scene_<n>.py` (it validates with
-  `scripts/manim/validate_scene.py`); then `$SV video $C --lang <lang> --engine manim [--python <manim python>]
-  [--tts ...]` validates and renders every scene to `scene_<n>.mp4` with a `.vtt` from the voiceover subtitles.
+- **Hand-written Manim scenes (optional)**: for a beat that needs a diagram the layouts cannot draw (a bar chart
+  with values, a number line, a moving process), `sv-manim-generator` writes `$C/<lang>/scenes/scene_<n>.py` in the
+  same house style (it validates with `scripts/manim/validate_scene.py`); `$SV video $C --lang <lang> --engine
+  manim` then renders that file instead of the plan, with a `.vtt` from the voiceover subtitles.
   Check each video with `python <skill>/scripts/manim/extract_frames.py <mp4> --count 4` and `sv-visual-qa`; send
   `major` issues back to `sv-manim-generator` (at most two rounds). If a scene still fails, make that one with the
   slides engine: `$SV video $C --lang <lang> --only <n>`.

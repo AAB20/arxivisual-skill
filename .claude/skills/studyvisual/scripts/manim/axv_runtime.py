@@ -117,12 +117,44 @@ import re as _re
 _LATIN_RUN_RE = _re.compile(r"\(?[A-Za-z0-9](?:[A-Za-z0-9 .,:/_+\-–—%()=<>×]*[A-Za-z0-9%)])?")
 
 
+# Arrows, math operators, check marks, sub/superscripts: Noto Sans and the Arabic fonts lack most of them and Pango
+# does not fall back by itself inside Manim (they came out as empty boxes), so these runs get a symbol font.
+_SYMBOL_RE = _re.compile(r"[\u2070-\u209f\u2100-\u2bff\u27c0-\u27ff\u2900-\u2aff]+")
+# Arabic-script fonts also lack the Latin-1 superscripts (n² came out as a box on Arabic screens).
+_SYMBOL_RE_RTL = _re.compile(r"[\u00b2\u00b3\u00b9\u2070-\u209f\u2100-\u2bff\u27c0-\u27ff\u2900-\u2aff]+")
+_SYMBOL_FONTS = ["Segoe UI Symbol", "DejaVu Sans", "Noto Sans Symbols 2", "Noto Sans Math", "Cambria Math",
+                 "Apple Symbols"]
+
+
+@lru_cache(maxsize=None)
+def symbol_font() -> str | None:
+    installed = _installed_fonts()
+    return next((f for f in _SYMBOL_FONTS if f in installed), None)
+
+
+def _with_symbol_spans(escaped: str) -> str:
+    """Wrap symbol runs of already-escaped markup in a span with the symbol font."""
+    f = symbol_font()
+    if not f:
+        return escaped
+    return (_SYMBOL_RE_RTL if IS_RTL else _SYMBOL_RE).sub(lambda m: f'<span font_family="{f}">{m.group(0)}</span>', escaped)
+
+
 def _one_line(text: str, common: dict, kwargs: dict):
     global _ARABIC_RE
     if _ARABIC_RE is None:
         import re
 
         _ARABIC_RE = re.compile(r"[؀-ۿݐ-ݿﭐ-﷿ﹰ-﻿]")
+    if (_SYMBOL_RE_RTL if IS_RTL else _SYMBOL_RE).search(text) and symbol_font() \
+            and not (IS_RTL and _ARABIC_RE.search(text)):
+        from xml.sax.saxutils import escape
+
+        from manim import MarkupText
+
+        t = MarkupText(_with_symbol_spans(escape(text)), **common, **kwargs)
+        if t.submobjects:
+            return t
     if IS_RTL and _ARABIC_RE.search(text):
         # Arabic lines go through MarkupText: Text drops glyphs in several mixed cases
         # ("واجهة RKNN" came out as just "RKNN", and short words like "صح" vanish).
@@ -135,7 +167,7 @@ def _one_line(text: str, common: dict, kwargs: dict):
         from manim import MarkupText
 
         body = _LATIN_RUN_RE.sub(lambda m: "⁦" + m.group(0) + "⁩", text.strip("⁧⁩"))
-        t = MarkupText(escape("⁧" + body + "⁩"), **common, **kwargs)
+        t = MarkupText(_with_symbol_spans(escape("⁧" + body + "⁩")), **common, **kwargs)
         if t.submobjects:
             return t
     t = Text(text, **common, **kwargs)
@@ -199,6 +231,7 @@ def system_voice_id() -> str | None:
     return voice
 
 
+@lru_cache(maxsize=None)
 def tts_engine() -> str:
     """AXV_TTS: system (default, offline), none (silent), edge (online) or gemini (online, needs GEMINI_API_KEY).
 

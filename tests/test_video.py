@@ -35,7 +35,8 @@ def en_plan(sid: str) -> dict:
                  "on_screen": [{"kind": "text", "content": "Quicksort"}], "duration_seconds": 3},
                 {"order": 2, "narration": "On average the running time is n log n.",
                  "on_screen": [{"kind": "math", "content": "T(n) = O(n \\log n)"},
-                               {"kind": "shape", "content": "two halves"}], "duration_seconds": 3}]}
+                               {"kind": "shape", "content": "two halves"},
+                               {"kind": "text", "content": "Average case"}], "duration_seconds": 3}]}
 
 
 def ckb_plan(sid: str) -> dict:
@@ -61,7 +62,8 @@ def frame_png(mp4: Path, at: float, out: Path) -> Path:
 
 
 def text_columns(png: Path) -> tuple[float, float]:
-    """Share of bright (text) pixels in the left and right halves of the upper body area of a frame."""
+    """Share of white (text) pixels in the outer left and right quarters of the upper body area of a frame.
+    Headings are centred and box borders run edge to edge, so only where the text starts tells the direction."""
     import pymupdf
     pix = pymupdf.Pixmap(str(png))
     w, h, n = pix.width, pix.height, pix.n
@@ -70,10 +72,10 @@ def text_columns(png: Path) -> tuple[float, float]:
     for y in range(int(h * 0.12), int(h * 0.75), 4):
         for x in range(0, w, 4):
             i = (y * w + x) * n
-            if data[i] + data[i + 1] + data[i + 2] > 450:
-                if x < w // 2:
+            if min(data[i], data[i + 1], data[i + 2]) > 200:
+                if x < w // 4:
                     left += 1
-                else:
+                elif x > w * 3 // 4:
                     right += 1
     total = max(1, left + right)
     return left / total, right / total
@@ -142,8 +144,8 @@ class Rendering(unittest.TestCase):
         bad["citations"][0]["quote"] = "Invented sentence that is not in the lecture."
         write_plan(cls.course, "en", 2, bad)
         write_plan(cls.course, "ckb", 1, ckb_plan(cls.sid))
-        cls.en_code, cls.en = run_sv("video", cls.course, "--lang", "en", check=False)
-        cls.ckb_code, cls.ckb = run_sv("video", cls.course, "--lang", "ckb", check=False)
+        cls.en_code, cls.en = run_sv("video", cls.course, "--engine", "slides", "--lang", "en", check=False)
+        cls.ckb_code, cls.ckb = run_sv("video", cls.course, "--engine", "slides", "--lang", "ckb", check=False)
 
     @classmethod
     def tearDownClass(cls):
@@ -176,19 +178,20 @@ class Rendering(unittest.TestCase):
     def test_sorani_video_is_right_to_left(self):
         self.assertEqual(self.ckb_code, 0, self.ckb)
         mp4 = self.course / "ckb" / "videos" / "scene_1.mp4"
-        left, right = text_columns(frame_png(mp4, 1.5, self.root / "ckb.png"))
+        left, right = text_columns(frame_png(mp4, media_seconds(mp4) - 1, self.root / "ckb.png"))
         self.assertGreater(right, 0.8, f"Sorani text should sit on the right (left {left:.2f}, right {right:.2f})")
         vtt = (self.course / "ckb" / "videos" / "scene_1.vtt").read_text(encoding="utf-8")
         self.assertIn("ڕیزکردنی خێرا", vtt)
 
     def test_english_video_is_left_aligned(self):
-        left, right = text_columns(frame_png(self.course / "en" / "videos" / "scene_1.mp4", 1.5, self.root / "en.png"))
+        mp4 = self.course / "en" / "videos" / "scene_1.mp4"
+        left, right = text_columns(frame_png(mp4, media_seconds(mp4) - 1, self.root / "en.png"))
         self.assertGreater(left, 0.8, f"English text should sit on the left (left {left:.2f}, right {right:.2f})")
 
     def test_existing_video_is_kept_without_overwrite(self):
         mp4 = self.course / "en" / "videos" / "scene_1.mp4"
         before = mp4.stat().st_mtime_ns
-        _, res = run_sv("video", self.course, "--lang", "en", "--only", "1")
+        _, res = run_sv("video", self.course, "--engine", "slides", "--lang", "en", "--only", "1")
         self.assertEqual(res["videos"][0]["status"], "kept")
         self.assertEqual(mp4.stat().st_mtime_ns, before)
 

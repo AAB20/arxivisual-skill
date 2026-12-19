@@ -14,6 +14,10 @@ The scene file must live in <out>/<id>/<lang>/scenes/. The video is copied to
 <out>/<id>/<lang>/videos/<scene_file_stem>.mp4 and the voiceover cache is
 <out>/<id>/<lang>/voice_cache/ (shared across retries, so re-renders are cheap).
 
+Plans without a hand-written scene are animated in the Studyvisual style (sv_style.PlanScene):
+    python render.py --plan <plan.json> --name <stem> --lang-dir <out>/<id>/<lang> --lang en [...]
+writes <lang-dir>/videos/<stem>.mp4. SV_BURN=1 puts the narration on screen when the video is silent.
+
 Prints JSON: {"ok": true, "video": "..."} or {"ok": false, "error": "<last lines of the traceback>"}.
 """
 from __future__ import annotations
@@ -75,7 +79,10 @@ def main() -> None:
         if hasattr(stream, "reconfigure"):
             stream.reconfigure(encoding="utf-8", errors="replace")
     ap = argparse.ArgumentParser()
-    ap.add_argument("scene_file")
+    ap.add_argument("scene_file", nargs="?")
+    ap.add_argument("--plan", help="storyboard plan JSON to animate with sv_style.PlanScene (no scene file)")
+    ap.add_argument("--name", help="with --plan: video file stem")
+    ap.add_argument("--lang-dir", help="with --plan: the course's <lang> folder")
     ap.add_argument("--lang", required=True, choices=LANGS)
     ap.add_argument("--narration", choices=LANGS)
     ap.add_argument("--voice")
@@ -84,17 +91,31 @@ def main() -> None:
     ap.add_argument("--timeout", type=int, default=900)
     args = ap.parse_args()
 
-    scene_path = Path(args.scene_file).resolve()
-    lang_dir = scene_path.parent.parent
+    if args.plan:
+        if not (args.name and args.lang_dir):
+            print(json.dumps({"ok": False, "error": "--plan needs --name and --lang-dir"}))
+            sys.exit(2)
+        lang_dir = Path(args.lang_dir).resolve()
+    elif args.scene_file:
+        lang_dir = Path(args.scene_file).resolve().parent.parent
+    else:
+        print(json.dumps({"ok": False, "error": "give a scene file or --plan"}))
+        sys.exit(2)
     videos = lang_dir / "videos"
     cache = lang_dir / "voice_cache"
     videos.mkdir(parents=True, exist_ok=True)
     cache.mkdir(parents=True, exist_ok=True)
 
-    scene = find_scene_class(scene_path.read_text(encoding="utf-8"))
     with tempfile.TemporaryDirectory(prefix="axv-render-") as media:
+        if args.plan:
+            scene_path = Path(media) / f"{args.name}.py"
+            scene_path.write_text("from sv_style import PlanScene\n\n\nclass StudyVideo(PlanScene):\n"
+                                  f"    PLAN = {str(Path(args.plan).resolve())!r}\n", encoding="utf-8")
+        else:
+            scene_path = Path(args.scene_file).resolve()
+        scene = find_scene_class(scene_path.read_text(encoding="utf-8"))
         cmd = [sys.executable, "-m", "manim", "render", f"-q{args.quality}", "--format=mp4",
-               f"--media_dir={media}", "--disable_caching", str(scene_path), scene]
+               f"--media_dir={Path(media) / 'out'}", "--disable_caching", str(scene_path), scene]
         try:
             r = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace",
                                timeout=args.timeout, cwd=str(scene_path.parent), stdin=subprocess.DEVNULL,
@@ -103,7 +124,7 @@ def main() -> None:
             print(json.dumps({"ok": False, "error": f"Render timed out after {args.timeout}s."}))
             sys.exit(1)
 
-        mp4s = sorted(Path(media).rglob("*.mp4"), key=lambda p: p.stat().st_size, reverse=True)
+        mp4s = sorted((Path(media) / "out").rglob("*.mp4"), key=lambda p: p.stat().st_size, reverse=True)
         mp4s = [p for p in mp4s if "partial_movie_files" not in p.parts]
         if r.returncode != 0 or not mp4s:
             tail = "\n".join((r.stderr or r.stdout or "").strip().splitlines()[-30:])
