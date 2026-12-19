@@ -18,5 +18,5 @@ was not.
 | 9 | Documentation (en/ar/tr), changelog, tests | done | this file, `README*.md`, `docs/` |
 
 ## Test run
-`python -m unittest discover -s tests` - 169 tests, all passing (1 skipped: the full Manim render, Manim not installed) on Windows 11, Python 3.15 (PyMuPDF 1.28.2, LibreOffice, FFmpeg,
+`python -m unittest discover -s tests` - 174 tests, all passing on Windows 11, Python 3.15 (2 skipped without Manim; with `SV_MANIM_PYTHON` pointing at Python 3.11 + Manim 0.22.1 all 174 run and pass, LaTeX not installed) (PyMuPDF 1.28.2, LibreOffice, FFmpeg,
 python-docx, jsonschema, Node for the FSRS parity test). Python 3.11 byte-compiles all scripts and tests.

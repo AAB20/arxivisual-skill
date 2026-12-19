@@ -19,7 +19,7 @@ failure. The skill runs these for you; you can also run them directly.
 | `schemas [--write]` | List artifact schemas; `--write` regenerates `schemas/*.schema.json`. |
 | `video COURSE [--lang L] [--tts none\|system\|edge] [--voice V] [--only 1,2] [--overwrite] [--no-burn]` | Make MP4 videos (with `.vtt` captions) from the storyboards in `<lang>/plans/`. Offline; `--tts edge` sends the narration text to Microsoft. Existing videos are kept unless `--overwrite`. |
 | `video COURSE --from all\|summaries,explanations,formulas,flashcards,questions,mindmap [--limit N]` | Make videos straight from the validated study material, no storyboard needed; plans are saved to `<lang>/plans/auto/`. |
-| `video COURSE --engine manim [--python PATH] [--quality l\|m\|h]` | Validate and render `<lang>/scenes/scene_<n>.py` with the bundled Manim engine (Python 3.10-3.13 with manim and manim-voiceover, LaTeX); `--tts none` makes it silent with captions. |
+| `video COURSE [--engine auto\|manim\|slides] [--python PATH] [--quality l\|m\|h]` | `auto` (default): animated Manim diagram videos (black background, outlined boxes and arrows that build up with the narration) when Python 3.10-3.13 with manim and manim-voiceover is found (`--python` or `SV_MANIM_PYTHON`), else the built-in slides in the same look. A hand-written `<lang>/scenes/scene_<n>.py` is rendered instead of its plan. Works with `--from` too. `--quality` 480p/720p/1080p. |
 | `doctor` | Python and optional tools (python-docx, genanki, Tesseract, Node, Manim, FFmpeg). |
 
 ## Skill arguments (`/studyvisual`)

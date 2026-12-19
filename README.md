@@ -36,7 +36,7 @@ is still here, unchanged: `/arxivisual <paper>` or `/studyvisual --paper <paper>
 | **Flashcards** | 6 formats, deduplicated, FSRS-4.5 scheduling in the page (new / learning / scheduled / due / difficult / mastered); CSV and Anki export. |
 | **Formula & code sheet** | LaTeX (rendered with KaTeX), variables, use cases; damaged formulas are flagged, never guessed. |
 | **Analytics** | Accuracy per topic, weak topics (only after 3+ attempts), flashcard state, recommendations; never claims mastery. |
-| **Explainer videos** | Short cited videos for the hardest topics (`--mode visual`), made offline by `sv.py video` with ffmpeg: one slide per idea, math as readable text, captions, the source pages on screen; in all five languages (Arabic and Sorani right-to-left). Videos can also be made straight from the study material, with no storyboard (`sv.py video --from all`): summaries, each chapter, definitions, misconceptions, concept explanations, the formula sheet and code, flashcards, practice quizzes (question, then answer) and the mind map. Silent with captions by default; narration with your computer's own voices, or Microsoft Edge voices if you allow it. The arXivisual Manim engine is bundled (`--engine manim`) for fully animated videos in all five languages when Manim is installed. |
+| **Explainer videos** | Short cited videos for the hardest topics (`--mode visual`), made offline by `sv.py video` with ffmpeg: one slide per idea, math as readable text, captions, the source pages on screen; in all five languages (Arabic and Sorani right-to-left). Videos can also be made straight from the study material, with no storyboard (`sv.py video --from all`): summaries, each chapter, definitions, misconceptions, concept explanations, the formula sheet and code, flashcards, practice quizzes (question, then answer) and the mind map. Silent with captions by default; narration with your computer's own voices, or Microsoft Edge voices if you allow it. Every video has the same look: dark diagram explainers with outlined boxes and arrows in one palette. When Manim is installed the boxes build up with the narration (the default `--engine auto`); otherwise the built-in slides show them. |
 | **Study page** | One offline `study.html`: search, light/dark, language switch, source viewer links, planner, progress export/import. |
 
 ## How it works
@@ -131,7 +131,7 @@ narration) are used only if you configure them yourself.
 ```bash
 python -m unittest discover -s tests -v
 ```
-169 tests (one Manim render test skipped when Manim is missing) on synthetic fixtures (English/Arabic/Turkish PDFs, Sorani and Kurmanji documents, a DOCX handout, a PPTX, a past exam, about 30 other file formats, a conflicting
+174 tests (two Manim tests skipped when Manim is missing) on synthetic fixtures (English/Arabic/Turkish PDFs, Sorani and Kurmanji documents, a DOCX handout, a PPTX, a past exam, about 30 other file formats, a conflicting
 definition, a scanned page, a damaged PDF, formulas and code): extraction, classification, citations, validation
 (including 15 deliberately broken artifacts), study-page payload, RTL build, exports, FSRS (Python vs the page's
 JavaScript), analytics, schemas, and the legacy arXivisual scripts. See [docs/en/LIMITATIONS.md](docs/en/LIMITATIONS.md)

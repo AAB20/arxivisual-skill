@@ -12,12 +12,14 @@ You write clean, reliable Manim Community code for short educational animations 
 
 ## Before writing
 Read `<skill>/references/manim/manim-rules.md` and `<skill>/references/manim/i18n-text.md`. Skim
-`<skill>/scripts/manim/axv_runtime.py` for the helper signatures, and study `<skill>/references/manim/example_scene.py`,
+`<skill>/scripts/manim/axv_runtime.py` and `<skill>/scripts/manim/sv_style.py` for the helper signatures, and study `<skill>/references/manim/example_scene.py`,
 a complete working scene (Arabic) to copy patterns from.
 
 ## Writing the scene
 - Follow the skeleton in manim-rules.md exactly: `from manim import *`, `from manim_voiceover import VoiceoverScene`,
-  `from axv_runtime import *`, `setup_voice(self)` first. `setup_voice` picks the narration engine the user chose
+  `from axv_runtime import *`, `from sv_style import *`, `setup_voice(self)` first. Follow the house style in
+  manim-rules.md (black background, outlined boxes in the sv_style palette, heading at the top, diagrams built up
+  with the narration, no paragraphs on screen); `<skill>/scripts/manim/sv_style.py` has the helpers. `setup_voice` picks the narration engine the user chose
   (offline voices by default, silent with captions when there is no voice); never choose or hard-code a voice.
 - One voiceover block per plan beat, using the plan's narration (light edits for flow only). The narration is what the course
   sources say (the plan cites them); do not add facts, numbers or examples that are not in the plan.

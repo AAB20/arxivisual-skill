@@ -23,7 +23,23 @@ class Scene1(VoiceoverScene):
 - One `with self.voiceover(text=...)` block per plan beat, using the plan's narration text (light edits allowed for flow).
 - Inside a voiceover block, the main `self.play(...)` gets `run_time=tracker.duration` (or split it: `run_time=tracker.duration * 0.6` and `* 0.4`). Short tidy-up animations go outside the block.
 - No external files: no `SVGMobject`, `ImageMobject`, no reading data from disk. Build everything from primitives.
-- Background stays the default black. Palette: `BLUE_C`, `TEAL_C`, `GREEN_C`, `YELLOW_C`, `ORANGE`, `RED_C`, `PURPLE_B`, `GRAY_B`, `WHITE`.
+- Background stays black. Colours: the `sv_style` palette below (not Manim's BLUE_C etc.), so all videos match.
+
+## House style (every Studyvisual video looks the same)
+Dark diagram explainers: black background, Noto Sans, a bold heading written in at the top, ideas drawn as rounded
+outlined boxes with a faint fill in one small palette, arrows and badges joining them, everything built up piece by
+piece while the narration speaks. No paragraphs on screen: a box holds a short phrase, the narration says the rest.
+Use the helpers in `sv_style` (`from sv_style import *`) so hand-written scenes match the automatic ones:
+- colours `TEAL`, `GREEN`, `ORANGE`, `YELLOW`, `RED`, `PURPLE`, `GRAY`, `MUTED`, `DIM` (`PALETTE` cycles them);
+  green = correct / result, red = wrong / risk, yellow = formulas and highlights, gray = neutral or dimmed;
+- `heading(s)` (top, bold; animate with `Write`), `label(s, size, color)`, `box(mobject_or_text, color)`,
+  `badge("11/11", GREEN)` for a chip on a box corner, `arrow_between(a, b)`, `fit(group)` to scale a diagram into the
+  body area, `math_mob(latex)` (MathTex, or readable text when LaTeX is missing), `code_mob(code)`;
+- build order: heading → first box → arrow → next box…; `FadeIn(box, shift=UP*0.15)`, `GrowArrow`, `Create` for
+  axes and lines, `Indicate` to point at the answer; `FadeOut` the body (keep the heading) before the next diagram.
+A plan with no hand-written scene is animated in this style automatically (`sv_style.PlanScene`); write a scene only
+when a beat needs a diagram the layouts cannot draw (bar chart with values, number line with an interval, timeline,
+split bar, grid of items, a process that moves).
 
 ## Layout
 - Keep everything inside x ∈ [-6, 6], y ∈ [-3.5, 3.5]. The frame is 14.2 × 8 units.

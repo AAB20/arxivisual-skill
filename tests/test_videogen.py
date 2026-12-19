@@ -2,6 +2,7 @@
 QA exclusions respected, rendering in English and Arabic, captions and titles in the study page."""
 import json
 import shutil
+import sys
 import unittest
 from pathlib import Path
 
@@ -60,6 +61,41 @@ class Plans(unittest.TestCase):
         self.assertTrue(q["beats"][2]["on_screen"][0]["content"].startswith("Answer: b)"))
         self.assertEqual(q["item_ids"][0], first_q["id"])
 
+    def test_beats_carry_diagram_layouts(self):
+        from svlib.video import LAYOUTS
+        seen = set()
+        for kind in KINDS:
+            for p in plans_for(self.data, kind, "en"):
+                for b in p["beats"]:
+                    self.assertIn(b.get("layout"), LAYOUTS, f"{kind} {p['name']}")
+                    self.assertIsInstance(b["data"], dict)
+                    seen.add(b["layout"])
+        self.assertTrue({"title", "quiz", "answer", "card", "tree", "formula", "code"} <= seen, seen)
+        q = plans_for(self.data, "questions", "en")[0]
+        ans = q["beats"][2]
+        self.assertEqual(ans["layout"], "answer")
+        self.assertEqual(ans["data"]["correct"], [self.data["question-bank"]["questions"][0]["answer"]])
+
+    def test_comparison_narration_pairs_columns_with_their_cells(self):
+        from svlib.videogen import value_columns
+        c = {"columns": ["", "Merge sort", "Quicksort"], "rows": [{"label": "Worst case", "cells": ["a", "b"]}]}
+        self.assertEqual(value_columns(c), ["Merge sort", "Quicksort"])
+        self.assertEqual(value_columns({"columns": ["A", "B"], "rows": [{"label": "x", "cells": ["1", "2"]}]}), ["A", "B"])
+        p = [p for p in plans_for(self.data, "summaries", "en") if p["name"] == "summaries-comparisons"]
+        if p:
+            self.assertNotIn(": —", p[0]["beats"][1]["narration"])
+
+    def test_unknown_layout_warns_and_missing_data_fails(self):
+        p = plans_for(self.data, "flashcards", "en")[0]
+        p["beats"][1]["layout"] = "hologram"
+        errors, warns = check_plan(p, self.c, None)
+        self.assertEqual(errors, [])
+        self.assertTrue(any("hologram" in w for w in warns))
+        p["beats"][1]["layout"] = "card"
+        p["beats"][1]["data"] = "front"
+        errors, _ = check_plan(p, self.c, None)
+        self.assertTrue(any("data object" in e for e in errors))
+
     def test_formula_and_code_items(self):
         f = plans_for(self.data, "formulas", "en")
         kinds = {it["kind"] for p in f for b in p["beats"] for it in b["on_screen"]}
@@ -87,15 +123,17 @@ class Cli(unittest.TestCase):
         rc, res = run_sv("video", course, "--from", "posters", check=False)
         self.assertEqual(rc, 1)
         self.assertIn("unknown --from", res["error"])
-        rc, res = run_sv("video", course, "--from", "all", "--engine", "manim", check=False)
-        self.assertEqual(rc, 1)
+        rc, res = run_sv("video", course, "--from", "all", "--engine", "manim", "--python", sys.executable, check=False)
+        if "error" in res:                     # no Manim in this Python: refused with how to install it
+            self.assertEqual(rc, 1)
+            self.assertIn("manim", res["error"])
 
 
 @unittest.skipUnless(HAS_FFMPEG, "ffmpeg not installed")
 class Render(unittest.TestCase):
     def test_render_keep_and_study_page(self):
         course = CourseFixture.fresh()
-        rc, res = run_sv("video", course, "--from", "flashcards,questions", "--limit", "1")
+        rc, res = run_sv("video", course, "--engine", "slides", "--from", "flashcards,questions", "--limit", "1")
         made = {v["name"]: v for v in res["videos"]}
         self.assertEqual(set(made), {"flashcards", "questions-1"})
         for name, v in made.items():
@@ -106,7 +144,7 @@ class Render(unittest.TestCase):
             self.assertTrue((course / "en" / "plans" / "auto" / f"{name}.json").exists())
         plan = json.loads((course / "en" / "plans" / "auto" / "flashcards.json").read_text(encoding="utf-8"))
         self.assertTrue(plan["citations"])
-        rc, res = run_sv("video", course, "--from", "flashcards")
+        rc, res = run_sv("video", course, "--engine", "slides", "--from", "flashcards")
         self.assertEqual(res["videos"][0]["status"], "kept")
         run_sv("build", course)
         self.assertIn("en/videos/flashcards.mp4", (course / "study.html").read_text(encoding="utf-8"))
@@ -118,7 +156,7 @@ class Render(unittest.TestCase):
 
     def test_arabic_render(self):
         course = CourseFixture.fresh()
-        rc, res = run_sv("video", course, "--lang", "ar", "--from", "flashcards")
+        rc, res = run_sv("video", course, "--engine", "slides", "--lang", "ar", "--from", "flashcards")
         self.assertEqual(res["made"], 1)
         self.assertTrue((course / "ar" / "videos" / "flashcards.mp4").exists())
 

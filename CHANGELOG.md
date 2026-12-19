@@ -2,6 +2,13 @@
 
 ## 1.0.0 - Studyvisual (unreleased)
 ### Added
+- One video look, modelled on dark Manim diagram explainers: black background, bold heading, ideas in rounded
+  outlined boxes with a faint fill (teal, green, orange, yellow, purple, red), arrows, the correct answer in green.
+  `scripts/manim/sv_style.py` animates any plan in it with no scene code (`PlanScene`, 11 beat layouts), so
+  `sv.py video --from ...` and storyboards are animated whenever Manim is available. `--engine auto` is the new
+  default (Manim if found, else slides); the slide engine uses the same look. Plans from `--from` carry
+  `layout`/`data` per beat; the validator checks them. Symbols missing from Noto Sans (✓ ✗ ≈ → ...) are drawn with
+  a symbol font, and code keeps its indentation.
 - `install.py`: installs both skills for Claude Code, OpenAI Codex, Gemini CLI, GitHub Copilot, Cursor, Windsurf,
   OpenCode and any agent reading `.agents/skills` (home or `--project` folder, `--dry-run`, never deletes, leaves
   folders and agent files that are not ours alone). Agents are converted to Codex TOML and OpenCode subagents;

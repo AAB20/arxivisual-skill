@@ -21,7 +21,7 @@ from . import RTL_LANGS
 from .evidence import Course
 from .i18n import t
 from .textutil import dump_json, load_json
-from .video import check_plan, latex_to_text, pick_voice, render_plan, source_labels
+from .video import check_plan, latex_to_text, pick_voice, source_labels
 
 KINDS = ("summaries", "explanations", "formulas", "flashcards", "questions", "mindmap")
 ARTIFACT = {"summaries": "summaries", "explanations": "explanations", "formulas": "formula-sheet",
@@ -84,8 +84,33 @@ def txt(s: str) -> dict:
     return {"kind": "text", "content": short(s)}
 
 
-def beat(narration: str, items: list[dict]) -> dict:
-    return {"narration": narration.strip(), "on_screen": [i for i in items if i.get("content")]}
+def beat(narration: str, items: list[dict], layout: str | None = None, data: dict | None = None) -> dict:
+    """One beat. on_screen is what the slide engine shows; layout + data tell the Manim style how to draw it
+    (scripts/manim/sv_style.py lists the layouts)."""
+    b = {"narration": narration.strip(), "on_screen": [i for i in items if i.get("content")]}
+    if layout:
+        b["layout"], b["data"] = layout, {k: v for k, v in (data or {}).items() if v not in (None, "", [])}
+    return b
+
+
+def points_of(md: str, n: int = 4, size: int = 110) -> list[str]:
+    """A paragraph -> up to n short on-screen points (sentences, shortened); the narration keeps everything."""
+    s = plain(md)
+    parts = [p.strip() for p in re.split(r"(?<=[.!?؟;])\s+", s) if p.strip()]
+    return [short(p, size) for p in parts[:n]]
+
+
+def value_columns(c: dict) -> list[str]:
+    """The headers of a comparison's value cells. `columns` may start with a header for the row-label column
+    (often empty): then it has one more entry than each row's cells, and that first entry is dropped."""
+    cols = [plain(x) for x in c.get("columns") or []]
+    n = max((len(r.get("cells") or []) for r in c.get("rows") or []), default=len(cols))
+    return cols[1:] if len(cols) == n + 1 else cols
+
+
+def math_of(md: str) -> str | None:
+    m = re.search(r"\$\$(.+?)\$\$", md or "", flags=re.S)
+    return m.group(1).strip() if m else None
 
 
 def cits(*things) -> list[dict]:
@@ -109,7 +134,9 @@ def plan(name: str, title: str, lang: str, intro: str, beats: list[dict], items:
             "topic_id": topics.pop() if len(topics) == 1 else None,
             "item_ids": [i.get("id") for i in items if isinstance(i, dict) and i.get("id")],
             "citations": cits(*items)[:12],
-            "beats": [beat(intro, [txt(title)])] + beats}
+            "beats": [beat(intro, [txt(title)], "title", {"title": title,
+                                                          "subtitle": intro if plain(intro) != plain(title) else None})]
+                     + beats}
 
 
 def numbered(base: str, title: str, groups: list[list]) -> list[tuple[str, str, list]]:
@@ -123,7 +150,12 @@ def numbered(base: str, title: str, groups: list[list]) -> list[tuple[str, str, 
 def block_beat(b: dict, heading: str | None = None) -> dict:
     head = heading or b.get("heading")
     items = ([txt(head)] if head else []) + screen(b.get("text", ""))
-    return beat(sentences([head or "", plain(b.get("text", ""))]), items)
+    narr = sentences([head or "", plain(b.get("text", ""))])
+    m = math_of(b.get("text", ""))
+    if m:
+        rest = re.sub(r"\$\$(.+?)\$\$", " ", b.get("text", ""), flags=re.S)
+        return beat(narr, items, "formula", {"name": head, "latex": m, "use": short(plain(rest), 160)})
+    return beat(narr, items, "points", {"heading": head, "items": points_of(b.get("text", ""))})
 
 
 def from_summaries(s: dict, lang: str) -> list[dict]:
@@ -141,21 +173,29 @@ def from_summaries(s: dict, lang: str) -> list[dict]:
             out.append(p)
     defs = s.get("definitions") or []
     for name, title, g in numbered("summaries-definitions", t(lang, "definitions"), chunks(defs, MAX_BEATS)):
-        out.append(plan(name, title, lang, title, [beat(sentences([d["term"], plain(d["text"])]), [txt(d["term"])] + screen(d["text"]))
-                                                   for d in g], g, "summaries"))
+        out.append(plan(name, title, lang, title, [
+            beat(sentences([d["term"], plain(d["text"])]), [txt(d["term"])] + screen(d["text"]), "card",
+                 {"heading": title, "front": d["term"], "back": short(plain(d["text"]), 200)})
+            for d in g], g, "summaries"))
     mis = s.get("misconceptions") or []
     for name, title, g in numbered("summaries-misconceptions", t(lang, "misconceptions"), chunks(mis, MAX_BEATS)):
         out.append(plan(name, title, lang, title, [
             beat(sentences([f"{x(lang, 'wrong')}: {plain(m['wrong'])}", f"{x(lang, 'right')}: {plain(m['right'])}"]),
-                 [txt(f"✗ {x(lang, 'wrong')}: {plain(m['wrong'])}"), txt(f"✓ {x(lang, 'right')}: {plain(m['right'])}")])
+                 [txt(f"✗ {x(lang, 'wrong')}: {plain(m['wrong'])}"), txt(f"✓ {x(lang, 'right')}: {plain(m['right'])}")],
+                 "versus", {"heading": title, "wrong_label": x(lang, "wrong"), "wrong": short(plain(m["wrong"]), 160),
+                            "right_label": x(lang, "right"), "right": short(plain(m["right"]), 160)})
             for m in g], g, "summaries"))
     comps = s.get("comparisons") or []
     if comps:
         beats = []
         for c in comps[:MAX_BEATS]:
-            rows = [f"{plain(r['label'])}: " + " | ".join(f"{col} — {plain(cell)}" for col, cell in zip(c["columns"], r["cells"]))
+            cols = value_columns(c)
+            rows = [f"{plain(r['label'])}: " + " | ".join(f"{col} — {plain(cell)}" for col, cell in zip(cols, r["cells"]))
                     for r in c["rows"][:5]]
-            beats.append(beat(sentences([c["title"], *rows]), [txt(c["title"])] + [txt(r) for r in rows]))
+            beats.append(beat(sentences([c["title"], *rows]), [txt(c["title"])] + [txt(r) for r in rows], "table",
+                              {"heading": c["title"], "columns": cols[:4],
+                               "rows": [[plain(r["label"])] + [short(plain(cell), 40) for cell in r["cells"]][:4]
+                                        for r in c["rows"][:4]]}))
         c_title = comps[0]["title"] if len(comps) == 1 else t(lang, "tab_summary")
         out.append(plan("summaries-comparisons", c_title, lang, c_title, beats, comps[:MAX_BEATS], "summaries"))
     return out
@@ -173,7 +213,9 @@ def from_explanations(e: dict, lang: str) -> list[dict]:
         if c.get("steps"):
             steps = [plain(s) for s in c["steps"]][:6]
             beats.append(beat(sentences([t(lang, "steps"), *steps]),
-                              [txt(t(lang, "steps"))] + [txt(f"{k}. {s}") for k, s in enumerate(steps, 1)]))
+                              [txt(t(lang, "steps"))] + [txt(f"{k}. {s}") for k, s in enumerate(steps, 1)],
+                              "steps", {"heading": f"{c['title']} · {t(lang, 'steps')}",
+                                        "items": [short(s, 70) for s in steps]}))
         for key, label in (("analogy", "analogy"), ("real_world_example", "real_example"),
                            ("technical_example", "tech_example"), ("derivation", "derivation")):
             b = c.get(key)
@@ -202,13 +244,18 @@ def from_formulas(f: dict, lang: str) -> list[dict]:
             said += [f"{latex_to_text(v['symbol'])}: {plain(v['meaning'])}" for v in (fm.get("variables") or [])[:4]]
             said.append(plain(fm.get("application", "")))
             narr = sentences(s_ for s_ in said if s_)
-            beats.append(beat(narr, items))
+            beats.append(beat(narr, items, "formula", {
+                "name": fm["name"], "latex": fm["latex"],
+                "vars": [[v["symbol"], short(plain(v["meaning"]), 50)] for v in (fm.get("variables") or [])[:4]],
+                "use": short(plain(fm.get("application", "")), 160)}))
         out.append(plan(name, title, lang, title, beats, g, "formula-sheet"))
     code = f.get("code") or []
     for name, title, g in numbered("formulas-code", t(lang, "code_ref"), chunks(code, 6)):
         beats = [beat(sentences([c["title"], plain(c.get("explanation", ""))]),
                       [txt(c["title"]), {"kind": "code", "content": "\n".join(c["code"].splitlines()[:14])}]
-                      + ([txt(plain(c["explanation"]))] if c.get("explanation") else [])) for c in g]
+                      + ([txt(plain(c["explanation"]))] if c.get("explanation") else []), "code",
+                      {"heading": c["title"], "code": "\n".join(c["code"].splitlines()[:14]),
+                       "note": short(plain(c.get("explanation", "")), 160)}) for c in g]
         out.append(plan(name, title, lang, title, beats, g, "formula-sheet"))
     return out
 
@@ -217,7 +264,9 @@ def from_flashcards(f: dict, lang: str) -> list[dict]:
     cards = f.get("cards") or []
     return [plan(name, title, lang, title,
                  [beat(sentences([plain(c["front"]), plain(c["back"])]),
-                       screen(c["front"]) + [txt(("← " if lang in RTL_LANGS else "→ ") + plain(c["back"]))])
+                       screen(c["front"]) + [txt(("← " if lang in RTL_LANGS else "→ ") + plain(c["back"]))],
+                       "card", {"heading": title, "front": short(plain(c["front"]), 160),
+                                "back": short(plain(c["back"]), 200)})
                   for c in g], g, "flashcards")
             for name, title, g in numbered("flashcards", t(lang, "tab_flashcards"), chunks(cards, MAX_BEATS))]
 
@@ -241,10 +290,24 @@ def from_questions(qb: dict, lang: str) -> list[dict]:
             items = [txt(head)] + screen(q["stem"]) + [txt(o) for o in opts + pairs]
             if q.get("code"):
                 items.append({"kind": "code", "content": "\n".join(q["code"].splitlines()[:12])})
-            beats.append(beat(sentences([plain(q["stem"]), *opts]), items))
+            options = [[o["id"], short(plain(o["text"]), 70)] for o in q.get("options") or []]
+            if q["type"] == "true_false":
+                options = [["T", t(lang, "true")], ["F", t(lang, "false")]]
+            stem = short(plain(q["stem"]), 220)
+            beats.append(beat(sentences([plain(q["stem"]), *opts]), items, "code" if q.get("code") and not options
+                              else "quiz",
+                              {"heading": head, "stem": stem, "options": options,
+                               "code": "\n".join(q["code"].splitlines()[:12]) if q.get("code") else None,
+                               "note": stem if q.get("code") else None}))
             ans = answer_of(q, lang)
+            correct = (["T" if q.get("answer") else "F"] if q["type"] == "true_false"
+                       else [a for a in (q.get("answer") if isinstance(q.get("answer"), list) else [q.get("answer")])
+                             if any(a == o[0] for o in options)])
             beats.append(beat(sentences([f"{t(lang, 'answer')}: {ans}", plain(q.get("explanation", ""))]),
-                              [txt(f"{t(lang, 'answer')}: {ans}")] + screen(q.get("explanation", ""))))
+                              [txt(f"{t(lang, 'answer')}: {ans}")] + screen(q.get("explanation", "")), "answer",
+                              {"heading": head, "stem": stem, "options": options if correct else [],
+                               "correct": correct, "answer": short(ans, 160),
+                               "explanation": short(plain(q.get("explanation", "")), 220)}))
         out.append(plan(name, title, lang, title, beats, g, "question-bank"))
     return out
 
@@ -263,7 +326,8 @@ def from_mindmap(m: dict, lang: str) -> list[dict]:
         items = [txt(n["label"])] + ([{"kind": "math", "content": n["latex"]}] if n.get("latex") else [])
         items += ([txt(plain(n["detail"]))] if n.get("detail") else []) + [txt("• " + s) for s in sub]
         narr = sentences([n["label"], plain(n.get("detail", "")), *sub])
-        return beat(narr, items)
+        return beat(narr, items, "tree", {"root": n["label"], "detail": short(plain(n.get("detail", "")), 120),
+                                          "children": [short(s, 40) for s in sub]})
 
     out = []
     tops = kids.get(root["id"], [])
@@ -292,10 +356,11 @@ def plans_for(data: dict, kind: str, lang: str) -> list[dict]:
 # ----------------------------------------------------------------------------- entry point
 
 def make_artifact_videos(course_dir: Path, lang: str, kinds: list[str], tts: str = "none", voice: str | None = None,
-                         overwrite: bool = False, burn_captions: bool = True, limit: int | None = None) -> dict:
+                         overwrite: bool = False, burn_captions: bool = True, limit: int | None = None,
+                         engine: str = "slides", python: str | None = None, quality: str = "m") -> dict:
     from .reader import load_artifacts
     from .validate import validate_course
-    from .video import tools_missing
+    from .video import render_any, tools_missing
 
     missing = tools_missing()
     if missing:
@@ -305,7 +370,7 @@ def make_artifact_videos(course_dir: Path, lang: str, kinds: list[str], tts: str
     data, excluded = load_artifacts(course, lang, validation)
     results, failed, notes = [], 0, []
     v, why = pick_voice(tts, lang, voice)
-    if tts != "none" and not v:
+    if tts != "none" and not v and engine != "manim":
         notes.append(f"{why}: captions only")
     for kind in kinds:
         art = ARTIFACT[kind]
@@ -334,15 +399,18 @@ def make_artifact_videos(course_dir: Path, lang: str, kinds: list[str], tts: str
                 continue
             dump_json(course.root / lang / "plans" / "auto" / f"{name}.json", p)
             try:
-                info = render_plan(p, out, lang, v, burn_captions, source_labels(course, p["citations"]) or None)
+                info = render_any(engine, p, out, lang, tts, v, voice, burn_captions,
+                                  source_labels(course, p["citations"]) or None, python, quality)
             except Exception as e:  # noqa: BLE001
                 entry.update(status="error", errors=[str(e)])
                 results.append(entry)
                 failed += 1
                 continue
-            entry.update(status="made", narration=v or "none (captions)", **info)
+            entry.update(status="made", narration=(v or "none (captions)") if engine != "manim" else info.get("tts"),
+                         **info)
             results.append(entry)
-    return {"ok": failed == 0 and bool(results), "lang": lang, "tts": tts, "from": kinds, "videos": results,
+    return {"ok": failed == 0 and bool(results), "lang": lang, "tts": tts, "engine": engine, "from": kinds,
+            "videos": results,
             "made": sum(r["status"] == "made" for r in results), "failed": failed,
             "excluded_items": excluded, "notes": notes}
 

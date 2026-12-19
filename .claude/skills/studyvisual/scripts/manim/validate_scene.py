@@ -93,7 +93,7 @@ class Checker(ast.NodeVisitor):
         if name == "setup_voice":
             self.calls_setup_voice = True
 
-        if name in ("Tex", "MathTex"):
+        if name in ("Tex", "MathTex", "math_mob"):
             for s in _string_args(node):
                 if ARABIC.search(s):
                     self.add("error", node, "arabic-in-tex",

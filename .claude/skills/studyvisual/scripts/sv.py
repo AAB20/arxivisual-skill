@@ -9,7 +9,7 @@
     sv.py build      <course> [--lang L] [--export html,md,csv,anki,mindmap,pdf]
     sv.py video      <course> [--lang L] [--tts none|system|edge] [--voice V] [--only 1,2] [--overwrite] [--no-burn]
                      [--from all|summaries,explanations,formulas,flashcards,questions,mindmap] [--limit N]
-                     [--engine slides|manim] [--python PATH] [--quality l|m|h]
+                     [--engine auto|manim|slides] [--python PATH] [--quality l|m|h]
     sv.py export     <course> --format anki|csv|html|md|pdf|mindmap [--lang L]
     sv.py analytics  <course> --progress progress.json [--lang L]
     sv.py modes      --mode full,exam
@@ -99,11 +99,15 @@ def cmd_build(a):
 
 def cmd_video(a):
     from svlib.evidence import Course
-    from svlib.video import make_videos
+    from svlib.video import make_videos, resolve_engine
     lang = a.lang or Course(Path(a.course)).manifest.get("lang", "en")
-    if a.from_ and a.engine == "manim":
-        out({"ok": False, "error": "--from makes slide videos; Manim scenes come from storyboards (drop --engine manim)"}, 1)
-        return
+    engine, note = resolve_engine(a.engine, a.python)
+
+    def done(res):
+        if note:
+            res.setdefault("notes", []).append(note)
+        out(res, 0 if res.get("ok") else 1)
+
     if a.from_:
         from svlib.videogen import KINDS, make_artifact_videos
         kinds = list(KINDS) if a.from_ == "all" else [k.strip() for k in a.from_.split(",") if k.strip()]
@@ -111,20 +115,39 @@ def cmd_video(a):
         if bad:
             out({"ok": False, "error": f"unknown --from {', '.join(bad)}; use all or {', '.join(KINDS)}"}, 1)
             return
-        res = make_artifact_videos(Path(a.course), lang, kinds, tts=a.tts, voice=a.voice, overwrite=a.overwrite,
-                                   burn_captions=not a.no_burn, limit=a.limit)
-        out(res, 0 if res.get("ok") else 1)
+        if engine == "manim" and not _manim_ready(a):
+            return
+        done(make_artifact_videos(Path(a.course), lang, kinds, tts=a.tts, voice=a.voice, overwrite=a.overwrite,
+                                  burn_captions=not a.no_burn, limit=a.limit, engine=engine, python=a.python,
+                                  quality=a.quality))
         return
     only = [int(x) for x in a.only.split(",") if x.strip()] if a.only else None
-    if a.engine == "manim":
-        from svlib.manimrun import render_scenes
-        res = render_scenes(Path(a.course), lang, tts=a.tts, voice=a.voice, only=only, overwrite=a.overwrite,
-                            python=a.python, quality=a.quality)
-        out(res, 0 if res.get("ok") else 1)
-        return
-    res = make_videos(Path(a.course), lang, tts=a.tts, voice=a.voice, only=only, overwrite=a.overwrite,
-                      burn_captions=not a.no_burn)
-    out(res, 0 if res.get("ok") else 1)
+    root = Path(a.course)
+    has_plans = any(p.stem.isdigit() for p in (root / lang / "plans").glob("*.json"))
+    if engine == "manim":
+        from svlib.manimrun import render_scenes, scene_files
+        if not has_plans and not scene_files(root, lang, only):
+            out({"ok": False, "error": f"no storyboards in {root / lang / 'plans'} and no scenes in "
+                                       f"{root / lang / 'scenes'}: run sv-visual-explainer (plans) or "
+                                       f"sv-manim-generator (scenes) first, or use --from all"}, 1)
+            return
+        if not _manim_ready(a):
+            return
+        if not has_plans:
+            done(render_scenes(root, lang, tts=a.tts, voice=a.voice, only=only, overwrite=a.overwrite,
+                               python=a.python, quality=a.quality))
+            return
+    done(make_videos(root, lang, tts=a.tts, voice=a.voice, only=only, overwrite=a.overwrite,
+                     burn_captions=not a.no_burn, engine=engine, python=a.python, quality=a.quality))
+
+
+def _manim_ready(a) -> bool:
+    from svlib.manimrun import manim_python
+    exe, problem = manim_python(a.python)
+    if problem:
+        out({"ok": False, "error": problem}, 1)
+        return False
+    return True
 
 
 def cmd_export(a):
@@ -279,11 +302,13 @@ def main() -> None:
                    help="make videos from the study material instead of storyboards: all, or a comma list of "
                         "summaries,explanations,formulas,flashcards,questions,mindmap")
     p.add_argument("--limit", type=int, help="with --from: at most this many videos per kind")
-    p.add_argument("--engine", default="slides", choices=["slides", "manim"],
-                   help="slides = built-in, needs only ffmpeg + PyMuPDF (default); manim = render <lang>/scenes/scene_<n>.py "
-                        "with the bundled Manim engine (Python 3.10-3.13, manim, manim-voiceover, LaTeX)")
-    p.add_argument("--python", help="with --engine manim: the Python that has manim (default: SV_MANIM_PYTHON or this one)")
-    p.add_argument("--quality", default="m", choices=["l", "m", "h"], help="with --engine manim: render quality")
+    p.add_argument("--engine", default="auto", choices=["auto", "manim", "slides"],
+                   help="auto (default) = manim when it is installed, else slides; manim = animated diagram videos "
+                        "(dark background, boxes and arrows that build up with the narration; a hand-written "
+                        "<lang>/scenes/scene_<n>.py is used when present; Python 3.10-3.13 with manim and "
+                        "manim-voiceover); slides = built-in, needs only ffmpeg + PyMuPDF")
+    p.add_argument("--python", help="the Python that has manim (default: SV_MANIM_PYTHON or this one)")
+    p.add_argument("--quality", default="m", choices=["l", "m", "h"], help="Manim render quality: l 480p, m 720p (default), h 1080p")
     p.add_argument("--overwrite", action="store_true", help="replace existing videos (including Manim renders)")
     p.add_argument("--no-burn", action="store_true", help="do not draw captions on the video (a .vtt file is still written)")
     p.set_defaults(fn=cmd_video)
