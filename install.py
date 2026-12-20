@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Install the Studyvisual (and arXivisual) skills for AI coding agents.
+"""Install the skills in this repository (arXivisual) for AI coding agents.
 
 Every supported agent reads skills in the open Agent Skills format (a folder with SKILL.md),
 so the same skill folder is copied to each agent's skills directory. Where an agent also has
@@ -25,8 +25,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 SKILLS_SRC = ROOT / ".claude" / "skills"
 AGENTS_SRC = ROOT / ".claude" / "agents"
-SKILLS = ("studyvisual", "arxivisual")
+# Known skills and the prefix of their pipeline agents; only those present in this checkout are installed.
 AGENT_PREFIX = {"studyvisual": "sv-", "arxivisual": "arxiv-"}
+SKILLS = tuple(s for s in AGENT_PREFIX if (SKILLS_SRC / s / "SKILL.md").is_file())
 
 # name: (label, user skills dir, project skills dir, agent format, user agents dir, project agents dir)
 PLATFORMS: dict[str, tuple] = {
@@ -174,9 +175,9 @@ class Installer:
 
 
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(description="Install Studyvisual for AI coding agents.")
+    ap = argparse.ArgumentParser(description="Install this repository's skills for AI coding agents.")
     ap.add_argument("--platform", default="", help="comma list: " + ",".join(PLATFORMS) + " or all")
-    ap.add_argument("--skills", default=",".join(SKILLS), help="comma list (default: studyvisual,arxivisual)")
+    ap.add_argument("--skills", default=",".join(SKILLS), help="comma list (default: every skill in this checkout)")
     ap.add_argument("--project", help="install into this project folder instead of your home folder")
     ap.add_argument("--dry-run", action="store_true", help="show what would be written")
     ap.add_argument("--force", action="store_true", help="copy over folders or agent files that are not ours")

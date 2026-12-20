@@ -1,23 +1,9 @@
-# Studyvisual 1.0 - Python 3.10+ for the study pipeline; 3.10-3.13 if you also want videos
-# (Manim has no wheels for newer Python versions yet).
-
-# --- Required (study pipeline) ---
-pymupdf>=1.24            # PDF text, page numbers, SVG->PNG, PDF export
-
-# --- Optional (study pipeline): install what you need ---
-python-docx>=1.1         # better DOCX extraction (tables, styles); a built-in reader is used without it
-jsonschema>=4.20         # cross-checks the built-in schema validator in the tests
-genanki>=0.13            # writes flashcards.apkg; without it a tab-separated Anki import file is written
-# faster-whisper>=1.0  # local transcription of lecture recordings without subtitles (downloads a model on first use)
-# Programs (not pip packages), all optional; `sv.py doctor` reports them:
-#   Tesseract with eng, ara, tur data  - OCR of scanned PDFs and images
-#   LibreOffice                        - .doc .rtf .ppt .xls .odt/.odp with pages, Keynote, Pages, Numbers, Visio...
-#   FFmpeg                             - subtitle tracks inside videos
-
-# --- Videos (mode visual) and the legacy arXivisual pipeline ---
+# Python 3.10-3.13 (Manim has no wheels for newer versions yet)
 manim>=0.18.1
 manim-voiceover>=0.3.7
 edge-tts>=6.1.12
-beautifulsoup4>=4.12     # arXiv HTML fetch
+beautifulsoup4>=4.12
+# PDF input (uploaded papers, theses, academic reports) and the arXiv no-HTML fallback
+pymupdf>=1.24
 # Optional: --tts gemini (Google AI Studio). Needs GEMINI_API_KEY set by you.
 google-genai>=2.25
