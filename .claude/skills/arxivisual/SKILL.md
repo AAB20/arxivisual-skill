@@ -8,7 +8,7 @@ argument-hint: <arxiv-id-or-url | file.pdf | pdf-url> [--id NAME] [--lang ar|tr|
 
 You orchestrate a multi-agent pipeline: fetch paper → pick concepts → plan → write Manim → validate → render → visual QA → localize → build reader page.
 The AI agent running this skill does all the reasoning (through the subagents below when it has them); no external LLM API key is used.
-When this skill comes from the `studyvisual` plugin, the agents are listed as `studyvisual:arxiv-...`; use
+When this skill comes from the `arxivisual` plugin, the agents are listed as `arxivisual:arxiv-...`; use
 whichever form the available agent list shows.
 
 No agents (an AI tool without subagents, such as Gemini CLI, Copilot, Cursor or Windsurf, the skill uploaded on its own,

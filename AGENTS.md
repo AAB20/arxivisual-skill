@@ -1,21 +1,16 @@
-# Studyvisual — instructions for AI coding agents
+# arXivisual — instructions for AI coding agents
 
-This repository holds two skills in the open Agent Skills format (a folder with `SKILL.md`):
+This repository holds the arXivisual skill in the open Agent Skills format (a folder with `SKILL.md`):
+`.claude/skills/arxivisual/` turns one arXiv paper or research PDF into a reader page with narrated Manim
+explainer videos, in Arabic, Turkish or English. The folder is named `.claude` for historical reasons.
 
-- `.claude/skills/studyvisual/` — turns course material into a cited, offline study pack
-  (summaries, explanations, mind maps, practice tests, flashcards, formula sheet, videos) in
-  English, Arabic, Turkish or Kurdish (Sorani, Kurmanji).
-- `.claude/skills/arxivisual/` — narrated Manim explainer videos for one arXiv paper or research PDF.
+Study packs from course material are a separate project, Studyvisual: github.com/AAB20/studyvisual.
 
-The folder is named `.claude` for historical reasons; nothing in the skills needs Claude.
+## Using the skill from this checkout
 
-## Using the skills from this checkout
-
-If your tool did not load the skill by itself and the user asks to study course files, make
-flashcards, quizzes, summaries or mind maps, or explain a paper with videos: read
-`.claude/skills/studyvisual/SKILL.md` (or `.claude/skills/arxivisual/SKILL.md`) and follow it.
-Its pipeline agents are in `.claude/agents/`; if you cannot start subagents, do each step yourself
-from `references/agents/<agent>.md` inside the skill folder, as SKILL.md explains.
+If your tool did not load the skill by itself and the user asks to explain or visualize a paper with videos: read
+`.claude/skills/arxivisual/SKILL.md` and follow it. Its pipeline agents are in `.claude/agents/`; if you cannot start
+subagents, do each step yourself from `references/agents/<agent>.md` inside the skill folder, as SKILL.md explains.
 
 ## Installing for an agent
 
@@ -25,10 +20,9 @@ python install.py --platform codex,gemini,copilot,cursor,windsurf,opencode
 python install.py --platform all --project <repo>      # project-level instead of home folder
 ```
 
-Then `pip install -r requirements.txt` (Python 3.10+).
+Then `pip install -r requirements.txt` (Python 3.10-3.13, plus FFmpeg and LaTeX).
 
 ## Working on this repository
 
 - Tests: `python -m unittest discover -s tests` (standard library `unittest`).
-- Keep `.claude/agents/*.md` and the copies in each skill's `references/agents/` identical.
-- Never invent citations; every generated claim must point to a page of a source the user gave.
+- Keep `.claude/agents/*.md` and the copies in `references/agents/` identical.
